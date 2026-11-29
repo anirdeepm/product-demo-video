@@ -58,3 +58,7 @@ node gen-clips.mjs
 node stills.mjs stills        # contact sheet + timing checks
 node render.mjs demo.mp4
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
