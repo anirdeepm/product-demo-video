@@ -394,7 +394,7 @@ window.lint = () => {
   caps.forEach(([a, b, html], i) => {
     const n = words(html), d = b - a, min = n <= 4 ? 2.2 : 2.8
     if (n > 6) warn.push(`caption "${html}" has ${n} words. Fix: cut to ≤6`)
-    if (d < min) warn.push(`caption "${html}" is up ${f2(d)}s, needs ${min}s. Fix: start at ${f2(b - min)} or lengthen the scene by ${f2(min - d)}s`)
+    if (d < min - 0.01) warn.push(`caption "${html}" is up ${f2(d)}s, needs ${min}s. Fix: start at ${f2(b - min)} or lengthen the scene by ${f2(min - d)}s`)
     for (const w of TL.wipes) if (a < w + 0.4 && b > w - 0.1) warn.push(`caption "${html}" (${f2(a)}–${f2(b)}) runs into the cut at ${f2(w)}. Fix: ${a < w ? `end at ${f2(w - 0.1)}` : `start at ${f2(w + 0.4)}`}`)
     if (i && a < caps[i - 1][1] + 0.2) warn.push(`captions "${caps[i - 1][2]}" and "${html}" overlap. Fix: start the second at ${f2(caps[i - 1][1] + 0.2)}`)
   })

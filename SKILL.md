@@ -13,14 +13,18 @@ scan.mjs ─► brand + controls      storyboard.json ─► init.mjs ─► bra
 capture.mjs ─► frames/  ─► gen-clips.mjs ─► clips.js ─► demo.html + audio.html ─► stills.mjs ─► render.mjs ─► MP4
 ```
 
-## Mode (decide first)
-- **maxx**: the user says "maxx"/"max", or wants the best possible, art-directed, reference-led or
-  fully custom film. Do everything below plus `references/maxx.md`.
-- **normal** (default): everything else. Follow only this file. It costs far less, and the floor
-  below keeps it good.
+## Mode (ask first, every run)
+Before anything else — before scanning, reading the product or copying scripts — ask the user once
+which mode to run, unless their request already names one ("maxx", "max", "normal", "quick"):
 
-If it's unclear and the film matters (a launch), ask once: "Normal (quick, cheaper) or maxx
-(reference-led, art-directed, more tokens)?"
+> "Normal (quick, cheaper, still on-brand) or maxx (reference-led, art-directed, more tokens)?"
+
+Use a multiple-choice question when the harness has one. Then:
+- **maxx**: do everything below plus `references/maxx.md`.
+- **normal**: follow only this file. It costs far less, and the floor below keeps it good.
+
+Don't skip the question because the request seems clear (a remake, a small film): the choice is
+about cost and ambition, which only the user can set. Ask it once per film, not again on revisions.
 
 ## Token rules (both modes)
 - Don't open the engine files. Their interfaces are documented here and in the comments at the top
