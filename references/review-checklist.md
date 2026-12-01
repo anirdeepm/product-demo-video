@@ -4,7 +4,9 @@ Review stills before rendering the whole film, and again on the final render. A 
 minutes; a contact sheet takes seconds.
 
 ```bash
-node stills.mjs stills                 # 16 evenly spaced frames + sheet.jpg + cadence + lint
+node stills.mjs stills                 # 16 frames + sheet.jpg + lint/health (prints "clean" or fixes)
+node stills.mjs stills --quick         # 8 frames, small sheet
+node stills.mjs stills --scene export  # only one scene, after fixing it
 node stills.mjs stills 3.2 3.7 6.1     # specific moments: each caption's middle, each payoff, each cut
 ```
 
@@ -27,8 +29,8 @@ Readability (judge at 720p — that's what a phone feed shows)
 - [ ] No double exposures (text over text) during cuts.
 
 Smoothness
-- [ ] `cadence`: clip scenes show plenty of distinct source frames; long holds only where the UI is
-      actually still. A long hold during motion = the take ran out or the capture fps was low.
+- [ ] `--verbose` cadence: long holds only where the UI is actually still. A long hold during
+      motion = the take ran out or the capture fps was low.
 - [ ] No frozen frames from takes running out (lint).
 
 Brand

@@ -77,7 +77,12 @@ export async function createRecorder(cfg) {
     // Every duration below is in FILM milliseconds — what the viewer will see.
     const api = {
       p, F, C,
-      mark: (label) => marks.push({ t: now(), label }),
+      // A named moment. With a target, also records where it is, so the camera can find the payoff.
+      mark: async (label, target) => {
+        const m = { t: now(), label }
+        marks.push(m)
+        if (target) { const bb = await loc(target).boundingBox().catch(() => null); if (bb) Object.assign(m, { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }) }
+      },
       wait: async (ms) => {
         const end = Date.now() + ms * F
         while (Date.now() < end) { log(); await p.waitForTimeout(16) }

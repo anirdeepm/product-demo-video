@@ -7,15 +7,24 @@ It records real footage of your app with Playwright, composites it frame by fram
 edit, scores it, and encodes it. You describe what to show; Claude writes the takes, the edit and
 the score, then reviews preview frames before rendering.
 
+## Two modes
+
+- **normal** (default): lean on tokens. Claude scans the running app for brand values and controls,
+  writes a short `storyboard.json`, and a generator produces the first cut. It's on-brand, with a
+  personality archetype setting the music and motion.
+- **maxx** (say "maxx"): reference-led and art-directed. Claude curates real launch-film references from
+  [Launchscene](https://launchscene.app) (its MCP if connected), writes a one-page art direction, and
+  hand-tunes camera, rhythm, framing and sound, then reviews each scene against the references.
+
 ## What the films look like
 
 - A hook line with one highlighted word, then 3–5 short scenes of the real product, then an end card
-- The app in a rounded window on your brand gradient, with grain
-- Camera push-ins that follow the cursor to the action
+- The app in a rounded window on your brand gradient (or tilted, or full-bleed), with grain
+- Camera push-ins that follow the cursor to the action, then pan to where the result appears
 - A drawn cursor with click ripples
-- Brand-colour circular wipes between scenes
+- Brand-colour wipes between scenes (circle, slide, diagonal or drop, by personality)
 - Quiet captions under the window: a soft frosted chip with a thin accent underline on one word
-- A synthesized music bed plus UI sounds (clicks, whooshes, ticks) synced to the picture
+- A synthesized music bed (key, tempo, progression and rhythm vary per product) plus UI sounds synced to the picture
 - Smooth motion: takes are recorded in 2× slow motion, then played back at normal speed
 
 ## Install
@@ -45,17 +54,19 @@ Then ask Claude Code for a demo, for example: "make a 25-second launch video of 
 | `references/capture.md` | Recording takes in slow motion; seeding data; gotchas |
 | `references/compositor.md` | The timeline, compositor, score and encoding |
 | `references/review-checklist.md` | What to check before and after rendering |
-| `scripts/` | Templates copied into each project: capture, timeline, brand, compositor, score, stills, render |
+| `references/direction.md` | Personality → archetype → music and motion |
+| `references/maxx.md` | Maxx mode: references, art direction, hand-tuning, director's review |
+| `scripts/` | Copied into each project: scan, init, capture, timeline, brand, direction, compositor, score, stills, render |
 
 ## Using the scripts by hand
 
 ```bash
 cp ~/.claude/skills/product-demo-video/scripts/* my-demo/ && cd my-demo
-# fill in brand.js, write takes in capture.mjs
-APP_URL=http://localhost:5173/ node capture.mjs frames
-node gen-clips.mjs
-# edit timeline.js (scenes, camera, captions, sound cues)
-node stills.mjs stills        # contact sheet + timing checks
+node scan.mjs http://localhost:5173/ --src ..   # brand values + clickable controls
+# write storyboard.json (schema in SKILL.md)
+node init.mjs                                    # → brand.js, capture.mjs, timeline.js
+APP_URL=http://localhost:5173/ node capture.mjs frames && node gen-clips.mjs
+node stills.mjs stills --quick                   # contact sheet + checks with exact fixes
 node render.mjs demo.mp4
 ```
 

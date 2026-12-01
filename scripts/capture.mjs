@@ -1,3 +1,4 @@
+// @template — placeholder; init.mjs replaces it from storyboard.json + scan.json.
 // The takes for this demo. One take per scene; each records the app doing one thing well.
 //   node capture.mjs frames            (all takes)
 //   node capture.mjs frames <take>     (re-record one)

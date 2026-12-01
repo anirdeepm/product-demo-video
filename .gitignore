@@ -8,3 +8,6 @@ clips.js
 score.wav
 scripts/encode
 *.mp4
+scan/
+scan.json
+timeline.template.js

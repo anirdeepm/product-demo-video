@@ -24,10 +24,11 @@ for (const name of fs.readdirSync(FR).sort()) {
       .filter((c, i, a) => i === 0 || c.down !== a[i - 1].down || s(c.t) - s(a[i - 1].t) > 0.008)
       .map((c) => [s(c.t), +c.x.toFixed(1), +c.y.toFixed(1), c.down ? 1 : 0]),
     marks: Object.fromEntries(m.marks.map((k) => [k.label, s(k.t)])),
+    spots: Object.fromEntries(m.marks.filter((k) => k.x != null).map((k) => [k.label, [+(k.x / m.vw).toFixed(3), +(k.y / m.vh).toFixed(3)]])),
   }
 }
 fs.writeFileSync(path.join(ROOT, 'clips.js'), 'window.CLIPS = ' + JSON.stringify(out) + '\n')
 for (const [k, v] of Object.entries(out)) {
   const presses = v.cursor.filter((c, i, a) => c[3] && !(a[i - 1] || [])[3]).map((c) => c[0])
-  console.log(k, v.frames.length, 'frames, last change', v.frames.at(-1)?.[0], 'ends', v.end, 'marks', JSON.stringify(v.marks), 'presses', presses.join(',') || '-')
+  console.log(`${k}: ${v.end}s, last change ${v.frames.at(-1)?.[0]}s, marks ${Object.entries(v.marks).map(([a, t]) => `${a}@${t.toFixed(2)}`).join(' ') || '-'}, presses ${presses.map((t) => t.toFixed(2)).join(' ') || '-'}`)
 }

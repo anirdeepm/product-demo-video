@@ -1,6 +1,13 @@
+// @template — placeholder; init.mjs replaces it from storyboard.json + scan.json.
 // The film's brand. Take every value from the product's own design tokens, CSS or source;
 // don't invent colours or weights the product doesn't use. Paths are relative to demo.html.
 window.BRAND = {
+  // The film's personality — pick it BEFORE colours (references/direction.md). It drives the music
+  // (key, tempo, chords, rhythm, timbre) and the motion (hook, wipe, springs, background, alignment).
+  // archetype: 'playful' | 'precise' | 'bold' | 'calm' | 'noir'. seed: any string unique to the
+  // product; it varies key, tempo, progression and pattern. Override single fields in music / motion
+  // (see direction.js), e.g. music: { mode: 'minor', bpmFixed: 90 }, motion: { wipe: 'drop' }.
+  direction: { archetype: 'playful', seed: 'Product', music: {}, motion: {} },
   font: {
     family: 'Inter',
     src: 'assets/font.woff2', // a woff2 copied from the product; null to rely on an installed font

@@ -1,112 +1,113 @@
 ---
 name: product-demo-video
-description: Make a polished, on-brand product demo video (MP4, 1080p60, with music and sound) of a web app from real footage of the app running. Records scripted takes with Playwright in 2x slow motion for buttery motion, composites them frame by frame into a branded film (framed window on the brand gradient, camera zooms that follow the action, custom cursor and click ripples, quiet captions, brand-colour wipes, hook and end card), scores it with a synthesized music bed and UI sound effects, and encodes it. Use this whenever the user wants a demo video, launch video, promo, walkthrough, sizzle reel, feature showcase, "a video of the animations/interactions", or something to post on X, LinkedIn or Product Hunt about a web app or website they built — even if they just say "record a demo", "make a video of this", or "show off what we built".
+description: Make a polished, on-brand product demo video (MP4, 1080p60, with music and sound) of a web app from real Playwright footage. Two modes - normal (lean and cheap, archetype-driven, still on-brand) and maxx (reference-led via Launchscene, art-directed, fully customised). Use whenever the user wants a demo video, launch video, promo, walkthrough, sizzle reel or feature showcase of a web app or site they built, or something to post on X, LinkedIn or Product Hunt, even if they just say "record a demo" or "make a video of this".
 ---
 
 # Product demo video
 
-Turn a running web app into a 20–30 s, on-brand, snappy film that people watch to the end.
-The pipeline was built and refined over several real launches; the rules below are what reviews
-of those films taught. Read `references/storytelling.md` before writing the storyboard — it has
-the pacing, caption, camera and brand rules that make or break the film.
-
-## How it works
+Turn a running web app into a 20–30 s film people watch to the end. Every frame is a pure function
+of film time, so renders repeat exactly and re-recording a take re-syncs camera, captions and sound.
 
 ```
-capture.mjs ──► frames/<take>/ (JPEG screencast + cursor log + marks, recorded in 2x slow motion)
-gen-clips.mjs ─► clips.js      (every take on its own film clock)
-brand.js + timeline.js ─► demo.html render(t)   (hook · framed clips · wipes · captions · end card)
-                        └► audio.html build()   (music bed + effects on the same clock)
-stills.mjs ──► contact sheet + cadence + lint   (review in seconds)
-render.mjs ──► out/*.jpg + score.wav ──► MP4 (ffmpeg, or AVFoundation on macOS)
+scan.mjs ─► brand + controls      storyboard.json ─► init.mjs ─► brand.js · capture.mjs · timeline.js
+capture.mjs ─► frames/  ─► gen-clips.mjs ─► clips.js ─► demo.html + audio.html ─► stills.mjs ─► render.mjs ─► MP4
 ```
 
-Everything is a pure function of film time, so a render is exactly repeatable and every element
-(camera, captions, sounds) re-syncs when a take is re-recorded.
+## Mode (decide first)
+- **maxx**: the user says "maxx"/"max", or wants the best possible, art-directed, reference-led or
+  fully custom film. Do everything below plus `references/maxx.md`.
+- **normal** (default): everything else. Follow only this file. It costs far less, and the floor
+  below keeps it good.
+
+If it's unclear and the film matters (a launch), ask once: "Normal (quick, cheaper) or maxx
+(reference-led, art-directed, more tokens)?"
+
+## Token rules (both modes)
+- Don't open the engine files. Their interfaces are documented here and in the comments at the top
+  of `brand.js` and `timeline.js`. This covers demo.html, audio.html, capture-lib.mjs, direction.js,
+  init.mjs, scan.mjs, stills.mjs, render.mjs and pw.mjs. (Maxx may grep one section of demo.html for a custom touch.)
+- Learn the product from `scan.mjs`, not by exploring its source. Spot-read at most the 1–2 files
+  the scan points to.
+- Change generated files with small edits; don't rewrite them. Don't cat `scan.json` or `clips.js`;
+  grep them.
+- Images are the costliest input. Use `--quick` sheets and `--scene` re-checks, and open a single full
+  frame only when a sheet cell looks wrong.
 
 ## Workflow
 
-### 1. Learn the product and its brand (before any code)
-- Read the design system: tokens/CSS variables, fonts and weights, radii, shadows, the gradient,
-  the accent. Find the real logo file and any illustrations/mascots. Copy font files and images into
-  the demo's `assets/`.
-- List every journey or effect worth showing. Rank them (see storytelling.md §2) and pick 3–5.
-- If the user named the platform (X, LinkedIn, a launch) or a length, follow it; otherwise 20–30 s.
-
-### 2. Storyboard
-Write `STORYBOARD.md` in the demo source folder: one row per beat with film time, footage, camera,
-caption, and sound. Hook → 3–5 scenes → end card. Check it against storytelling.md §3–4 before
-capturing — it's far cheaper to fix the story here than after a render.
-
-### 3. Set up the source folder
+**1. Set up and scan.** Start the app (a preview build is smoother than dev), then:
 ```bash
-SRC="<project>/DEMO/<name>-source"; mkdir -p "$SRC/assets"
-cp ~/.claude/skills/product-demo-video/scripts/* "$SRC/"
+SRC="<project>/DEMO/<name>-source"; mkdir -p "$SRC" && cp ~/.claude/skills/product-demo-video/scripts/* "$SRC/" && cd "$SRC"
+node scan.mjs http://localhost:5173/ /other-route --src <project>
 ```
-Fill in `brand.js` from the product's tokens. Keep `capture-lib.mjs`, `pw.mjs`, `encode.swift`
-unchanged. Playwright is found automatically (local, global, or nested in a global CLI); if it isn't,
-`npm i -D playwright-core` in the source folder. It drives the installed Chrome.
+It prints tokens (CSS variables), measured colours and type, the logo, fonts, copy, routes, every
+clickable control with a selector and position, and the source files worth a spot-read. Look at
+`scan/home.jpg` once. Spot-read only the theme file it lists, to confirm accent and gradient.
+Playwright not found → `npm i -D playwright-core`.
 
-### 4. Capture takes — `references/capture.md`
-Start the app (dev or preview server). Write one take per scene in `capture.mjs`: seed realistic
-data, script the cursor (`a.to`, `a.click`, `a.type`, `a.scroll`), and `a.mark()` every moment the
-film will sync to. Then:
+**2. Direction.** Write one line: personality, plus what the film must NOT feel like. Pick the
+archetype; it sets music, hook style, wipes, framing, springs, zoom and pace.
+
+| `archetype` | Fits | Feels |
+|---|---|---|
+| `playful` | consumer, creative, community | bright major-7ths, springy, circle wipes |
+| `precise` | fintech, dev tools, B2B, data | dorian, firm, slide wipes, left-aligned |
+| `bold` | launches, sports, commerce | four-on-floor, fast, diagonal wipes, tilted window |
+| `calm` | wellness, editorial, reading | slow lydian pads, blur-in, drop wipes, long holds |
+| `noir` | AI, security, gaming, infra | phrygian, deep sub, swung hats, sharp |
+
+**3. Storyboard → `storyboard.json`.** Hook → 3 scenes (maxx: 3–5) → end card. Pick the most visual,
+most differentiating moments, and give the differentiator the longest scene.
+```json
+{ "product": "Ledgerly", "url": "http://localhost:5173/", "archetype": "precise", "mode": "normal",
+  "seed": "localStorage.rows = JSON.stringify([...realistic records...])",
+  "hook": { "lines": ["Close March", "in <mk>minutes</mk>."], "sub": "optional line" },
+  "scenes": [
+    { "id": "load", "path": "/", "load": true, "caption": "Your month, <mk>at a glance</mk>." },
+    { "id": "export", "path": "/", "caption": "One click to <mk>export</mk>.", "cue": ["press", "ding"],
+      "steps": [["tap", "#export"], ["look", "#toast"], ["wait", 1200]] } ],
+  "end": { "tagline": "Books, <mk>closed</mk>.", "small": "ledgerly.app" } }
+```
+- **Steps** (film ms):
+  - `["tap", sel]`: glide, press and mark `press`.
+  - `["look", sel]`: after the result appears, the camera pans to it. Use it whenever the payoff shows up away from the click.
+  - Also: `["to", sel]`, `["hover", sel, ms]`, `["type", text]`, `["press", key]`, `["scroll", px|"max", ms]`, `["wait", ms]`, `["mark", label]`, `["goto", path]`, `["js", code]`.
+- **Scene options**: `focus` (the mark to push in on), `zoom`, `speed`, `len`, `off`, `bg`, `wipe`
+  (`circle|slide|diag|drop`), `wipeD`, `bgMotion` (`drift|still`), `frame` (`window|tilt|bleed`).
+- **Selectors**: copy them from the scan's control list.
+- **Cue kinds**: `ticks`, `boing`, `run`, `ding`, `pop`, `whoosh`.
+
+**4. Generate, capture, review.**
 ```bash
-APP_URL=http://localhost:5173/ node capture.mjs frames        # or: ... frames <take>
-node gen-clips.mjs
+node init.mjs                     # brand.js (from scan) · capture.mjs · timeline.js
+APP_URL=http://localhost:5173/ node capture.mjs frames && node gen-clips.mjs
+node stills.mjs stills --quick    # lint + checks; prints "clean" or exact fixes
 ```
-Check each take's summary: film fps in motion ≥60, no page errors, marks where expected.
+- Confirm the `‹check›` lines in brand.js against the theme file and logo.
+- Each take should show fps ≥60 in motion, no errors, and the expected marks.
+- Apply the printed fixes (usually in timeline.js or a take's tail), then look at `stills/sheet.jpg`
+  once. Re-check a fixed scene with `--scene <id>`.
+- Re-capture one take with `node capture.mjs frames <take>`. Re-run `init.mjs` only on files still
+  marked `@template`, or with `--only timeline`.
 
-### 5. Edit the film — `references/compositor.md`
-In `timeline.js` set the scenes (`at`, take, `off`, `speed`, camera keys from marks and `aim()`),
-captions and sound cues. Tune the MUSIC block in `audio.html` to the brand's mood.
+**5. Render and verify.** `node render.mjs "<project>/DEMO/<Product>-<name>.mp4"`. Confirm audio and
+duration (`ffprobe` or `afinfo`). Keep the source folder.
 
-### 6. Review stills, fix, repeat — `references/review-checklist.md`
-```bash
-node stills.mjs stills            # contact sheet + cadence + lint
-```
-Look at `stills/sheet.jpg` and the lint output; fix and re-run until the checklist passes. Most
-fixes are in timeline.js; re-capture a take only when the footage itself is wrong.
+**6. Hand over**: the path, a beat table, how to re-render, and for social, two brief post captions (X, LinkedIn).
 
-### 7. Render and verify
-```bash
-node render.mjs "<project>/DEMO/<Product>-<name>.mp4"
-```
-Confirm the audio track and duration (`afinfo` / `ffprobe`), look at a final contact sheet, and
-listen once. Delete nothing from the source folder — it's the editable project.
+## Quality floor (normal mode must still hit all of these)
+- Realistic, plentiful seeded data. An empty app or "Test 1" sinks the film. Write `seed` first.
+- The hook is in the product's own voice (use the scan's copy), ≤6 words, one `<mk>` word. Lead
+  with a number if the product has one.
+- Every scene is one cause → effect, and the payoff is on screen: add `look` when the result appears away
+  from the click.
+- Real logo and exact brand values (‹check› lines confirmed); captions say what happens, not feature names.
+- Lint clean, plus one look at the sheet, before rendering.
 
-### 8. Hand it over
-Give the path, a short beat-by-beat table of what the film shows, how to re-render (edit
-timeline.js → `node render.mjs`), and — if it's for social — two short post captions (X and
-LinkedIn), kept brief.
-
-## Rules that matter most
-
-These come from frame-by-frame critiques of earlier films. The why is in storytelling.md.
-
-- **Product on screen by ~2.5 s, first interaction by ~7 s.** Title cards before the product lose people.
-- **One idea per scene; give the differentiating moment the most time.**
-- **Quiet captions.** Readable but never loud: no dark pill, no pop sound. They sit under the
-  window on a soft frosted chip with a thin accent underline on one word. ≤6 words, held ≥2.2 s.
-- **Push in to read.** 1.3–1.7× on anything the viewer must read; go wide rarely; never zoom in-out-in.
-- **Real everything.** Real product, real copy, real states, realistic seeded data, the real logo and
-  illustrations, exact brand values. Never invent UI.
-- **Slow-motion capture** (rate 0.5) for smooth fast motion — and never also patch rAF.
-- **No crossfades between UI scenes**; brand wipes instead.
-- **Snappy ≠ rushed.** Tighten dead time; keep take speed ≤1.25×; let payoffs land.
-
-## Scripts
-
-| File | What it is |
-|---|---|
-| `scripts/capture-lib.mjs` | Recorder: slow clock, screencast, cursor log, marks, take API |
-| `scripts/capture.mjs` | Template takes — rewrite per product |
-| `scripts/gen-clips.mjs` | Manifests → `clips.js` |
-| `scripts/brand.js` | Brand config — fill from the product's tokens |
-| `scripts/timeline.js` | Scenes, camera, captions, cues — the edit |
-| `scripts/demo.html` | Compositor (`render(t)`, `cadence()`, `lint()`) |
-| `scripts/audio.html` | Score (`build()` → WAV) |
-| `scripts/stills.mjs` | Stills + contact sheet + checks |
-| `scripts/render.mjs` | Full render + encode |
-| `scripts/encode.swift` | AVFoundation encoder (macOS, used when ffmpeg is missing) |
-| `scripts/pw.mjs` | Finds Playwright and Chrome |
+## Rules that matter most (why: references/storytelling.md, read in maxx)
+- Product on screen by ~2.5 s, first interaction by ~7 s; 20–30 s total.
+- Quiet captions under the window, ≤6 words, held ≥2.2 s. Push in 1.3–1.7× to read; one camera move
+  per beat. No crossfades between UI scenes; take speed ≤1.25×; let payoffs land.
+- Slow-motion capture (rate 0.5); never also patch rAF. Never invent UI.
+- It must be recognisably this product's film: if a logo swap would make it fit another product,
+  change the direction.

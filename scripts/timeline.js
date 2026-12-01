@@ -1,3 +1,4 @@
+// @template — placeholder; init.mjs replaces it from storyboard.json + scan.json.
 // One clock for the picture (demo.html) and the score (audio.html). Seconds of film.
 // Loads after clips.js. Edit the SCENES / CAPTIONS / CUES blocks; the bottom block is derived.
 window.TL = (() => {
@@ -32,6 +33,8 @@ window.TL = (() => {
       // Push in on the press and hold there while the result plays; one move, not a zoom dance.
       cam: [[0, 1, 0.5, 0.5], [(f.press ?? 1) - 0.55, 1.5, ...aim('feature', f.press ?? 1)], [9, 1.5, ...aim('feature', f.press ?? 1)]],
       wipeFrom: [1500, 300], // where the rings open from: near the action that follows
+      // Optional per-scene overrides of BRAND.direction.motion (maxx mode):
+      // wipe: 'circle'|'slide'|'diag'|'drop', wipeD: sec, bgMotion: 'drift'|'still', frame: 'window'|'tilt'|'bleed'; hook scenes take style: 'rise'|'mask'|'fade'
     },
     {
       id: 'end', kind: 'end', at: 9.6,
