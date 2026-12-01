@@ -1,6 +1,6 @@
 ---
 name: product-demo-video
-description: Make a polished, on-brand product demo video (MP4, 1080p60, with music and sound) of a web app from real Playwright footage. Two modes - normal (lean and cheap, archetype-driven, still on-brand) and maxx (reference-led via Launchscene, art-directed, fully customised). Use whenever the user wants a demo video, launch video, promo, walkthrough, sizzle reel or feature showcase of a web app or site they built, or something to post on X, LinkedIn or Product Hunt, even if they just say "record a demo" or "make a video of this".
+description: Make a polished, on-brand product demo video (MP4, 1080p60, with music and sound) of a web app from real Playwright footage. UI sound effects from Bencho (bencho.dev) when its MCP is connected. Two modes - normal (lean and cheap, archetype-driven, still on-brand) and maxx (reference-led via Launchscene, art-directed, fully customised). Use whenever the user wants a demo video, launch video, promo, walkthrough, sizzle reel or feature showcase of a web app or site they built, or something to post on X, LinkedIn or Product Hunt, even if they just say "record a demo" or "make a video of this".
 ---
 
 # Product demo video
@@ -93,6 +93,13 @@ node stills.mjs stills --quick    # lint + checks; prints "clean" or exact fixes
   once. Re-check a fixed scene with `--scene <id>`.
 - Re-capture one take with `node capture.mjs frames <take>`. Re-run `init.mjs` only on files still
   marked `@template`, or with `--only timeline`.
+
+**4b. Sound effects from Bencho** (`references/sounds.md`). If the Bencho MCP is connected (Bencho
+Pro), find one sound per role the film uses (`click`, `whoosh`, `sweep`, `pop`, `tick`, `boing`, `run`,
+`ding`) and adapt each into `sfx/sfx.js`; it replaces the built-in synth for that role. Not
+connected → keep the built-in effects, and tell the user in one line that connecting the Bencho MCP
+(or pasting free sounds from bencho.dev/sounds) upgrades them. Sounds stay in the project's `sfx/`,
+never in this skill or a public repo.
 
 **5. Render and verify.** `node render.mjs "<project>/DEMO/<Product>-<name>.mp4"`. Confirm audio and
 duration (`ffprobe` or `afinfo`). Keep the source folder.

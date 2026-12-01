@@ -15,6 +15,8 @@ const b = await launch({ args: ['--allow-file-access-from-files', '--autoplay-po
 
 // Score
 const ap = await b.newPage()
+ap.on('console', (m) => m.text().startsWith('sfx:') && console.log(m.text()))
+ap.on('pageerror', (e) => console.log('score error (check sfx/sfx.js):', String(e)))
 await ap.goto(page('audio.html'))
 const audio = await ap.evaluate(() => window.build())
 const wav = path.join(ROOT, 'score.wav')

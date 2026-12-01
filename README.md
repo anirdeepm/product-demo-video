@@ -25,6 +25,8 @@ the score, then reviews preview frames before rendering.
 - Brand-colour wipes between scenes (circle, slide, diagonal or drop, by personality)
 - Quiet captions under the window: a soft frosted chip with a thin accent underline on one word
 - A synthesized music bed (key, tempo, progression and rhythm vary per product) plus UI sounds synced to the picture
+- UI and interaction sounds from [Bencho](https://bencho.dev/sounds) when you connect the Bencho MCP
+  (Bencho Pro), adapted into the score at the exact frames; built-in synth sounds otherwise
 - Smooth motion: takes are recorded in 2× slow motion, then played back at normal speed
 
 ## Install
@@ -36,6 +38,19 @@ git clone https://github.com/anirdeepm/product-demo-video ~/.claude/skills/produ
 ```
 
 Then ask Claude Code for a demo, for example: "make a 25-second launch video of this app for X".
+
+## Optional: Bencho sounds
+
+Connect the [Bencho MCP](https://bencho.dev/mcp) with your own Bencho Pro key and the skill fetches
+UI sounds (clicks, swooshes, ticks, chimes) for each film:
+
+```bash
+claude mcp add --transport http bencho "https://bencho.dev/api/mcp?key=YOUR_KEY"
+```
+
+The sounds are fetched into each project's `sfx/` folder under your own Bencho licence. This
+repository contains no Bencho sounds. Without the MCP, the 30 free sounds on bencho.dev (MIT) can be
+pasted in by hand, or the built-in synthesized effects are used.
 
 ## Requirements
 

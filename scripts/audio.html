@@ -1,6 +1,6 @@
 <!doctype html>
 <html><body>
-<script src="clips.js"></script><script src="brand.js"></script><script src="direction.js"></script><script src="timeline.js"></script>
+<script src="clips.js"></script><script src="sfx/sfx.js" onerror="window.SFX = {}"></script><script src="brand.js"></script><script src="direction.js"></script><script src="timeline.js"></script>
 <script>
 /* The score: a soft music bed plus small Foley-style UI sounds placed on the film's exact moments
    (from timeline.js). Rendered offline and deterministic (seeded noise). build() returns a
@@ -92,7 +92,7 @@ async function build() {
 
   /* ---------------- sound effects ---------------- */
   const fx = bus(0.9, 0.22)
-  const pop = (t, f, peak = 0.35, len = 0.14) => {
+  let pop = (t, f, peak = 0.35, len = 0.14) => {
     const o = ctx.createOscillator(); o.type = 'sine'
     o.frequency.setValueAtTime(f * 1.9, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05)
     const g = ctx.createGain(); env(g, t, 0.003, peak, len)
@@ -102,7 +102,7 @@ async function build() {
     const gn = ctx.createGain(); env(gn, t, 0.001, peak * 0.25, 0.02)
     n.connect(bp).connect(gn).connect(fx); n.start(t, rnd()); n.stop(t + 0.05)
   }
-  const whoosh = (t, d = 0.45, peak = 0.3, f0 = 300, f1 = 4000) => {
+  let whoosh = (t, d = 0.45, peak = 0.3, f0 = 300, f1 = 4000) => {
     const n = ctx.createBufferSource(); n.buffer = noiseBuf
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9
     bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + d)
@@ -110,8 +110,8 @@ async function build() {
     const pan = ctx.createStereoPanner(); pan.pan.setValueAtTime(-0.6, t); pan.pan.linearRampToValueAtTime(0.6, t + d)
     n.connect(bp).connect(g).connect(pan).connect(fx); n.start(t, rnd()); n.stop(t + d + 0.05)
   }
-  const sweep = (t, d = 0.2, peak = 0.12) => whoosh(t, d, peak, 2500, 9000)
-  const click = (t, peak = 0.32) => {
+  let sweep = (t, d = 0.2, peak = 0.12) => whoosh(t, d, peak, 2500, 9000)
+  let click = (t, peak = 0.32) => {
     const n = ctx.createBufferSource(); n.buffer = noiseBuf
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500
     const g = ctx.createGain(); env(g, t, 0.001, peak, 0.025)
@@ -120,27 +120,27 @@ async function build() {
     const go = ctx.createGain(); env(go, t, 0.001, peak * 0.6, 0.04)
     o.connect(go).connect(fx); o.start(t); o.stop(t + 0.06)
   }
-  const tick = (t, f = 2400, peak = 0.12) => {
+  let tick = (t, f = 2400, peak = 0.12) => {
     const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 4
     const g = ctx.createGain(); env(g, t, 0.001, peak, 0.03)
     o.connect(bp).connect(g).connect(fx); o.start(t); o.stop(t + 0.05)
   }
-  const ding = (t, f = hz(84), peak = 0.22) => {
+  let ding = (t, f = hz(84), peak = 0.22) => {
     for (const [r, a, d] of [[1, 1, 1.6], [2.76, 0.4, 0.9], [5.4, 0.18, 0.5]]) {
       const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * r
       const g = ctx.createGain(); env(g, t, 0.002, peak * a, d)
       o.connect(g).connect(fx); o.start(t); o.stop(t + d + 0.1)
     }
   }
-  const boing = (t, f = 220, peak = 0.3) => {
+  let boing = (t, f = 220, peak = 0.3) => {
     const o = ctx.createOscillator(); o.type = 'sine'
     o.frequency.setValueAtTime(f * 0.6, t); o.frequency.exponentialRampToValueAtTime(f * 1.6, t + 0.09); o.frequency.exponentialRampToValueAtTime(f, t + 0.3)
     const vib = ctx.createOscillator(); vib.frequency.value = 18; const vg = ctx.createGain(); vg.gain.value = 14; vib.connect(vg).connect(o.frequency)
     const g = ctx.createGain(); env(g, t, 0.005, peak, 0.42)
     o.connect(g).connect(fx); o.start(t); vib.start(t); o.stop(t + 0.5); vib.stop(t + 0.5)
   }
-  const run = (t, notes = [72, 76, 79, 84, 88, 91], gap = 0.06) => notes.forEach((m, i) => {
+  let run = (t, notes = [72, 76, 79, 84, 88, 91], gap = 0.06) => notes.forEach((m, i) => {
     const tt = t + i * gap
     const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m)
     const g = ctx.createGain(); env(g, tt, 0.003, 0.08, 0.25); o.connect(g).connect(fx); o.start(tt); o.stop(tt + 0.3)
@@ -155,6 +155,24 @@ async function build() {
       o.connect(g).connect(fx); o.start(t); tr.start(t); o.stop(t + d + 0.05); tr.stop(t + d + 0.05)
     }
   }
+
+  // Project sound effects (references/sounds.md): sfx/sfx.js may define window.SFX[role] =
+  // (ctx, out, t, ...args) => { schedule nodes on ctx at time t, connected to out }. Each role it
+  // defines replaces the built-in synth for every moment that role is used (hook, wipes, clicks, cues, end card).
+  const SFX = window.SFX || {}
+  const failed = {}
+  const ext = (role, builtIn) => (typeof SFX[role] !== 'function' ? builtIn : (t, ...a) => {
+    if (failed[role]) return builtIn(t, ...a)
+    try { SFX[role](ctx, fx, t, ...a) } catch (e) {
+      failed[role] = true
+      console.log(`sfx: ${role} failed (${e.message}), using the built-in sound`)
+      builtIn(t, ...a)
+    }
+  })
+  pop = ext('pop', pop); whoosh = ext('whoosh', whoosh); sweep = ext('sweep', sweep); click = ext('click', click)
+  tick = ext('tick', tick); ding = ext('ding', ding); boing = ext('boing', boing); run = ext('run', run)
+  const used = Object.keys(SFX).filter((k) => typeof SFX[k] === 'function')
+  if (used.length) console.log('sfx: project sounds for ' + used.join(', '))
 
   // Hook: one pop per word, rising through the scale; a sweep as the highlighter draws.
   if (hook) {
