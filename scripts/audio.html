@@ -56,7 +56,7 @@ async function build() {
   // → verse 2 (varied pattern) → end card (drums and arp stop; the tonic blooms). Every 4th bar fills.
   const clips = scenes.filter((s) => s.kind === 'clip')
   const liftS = scenes.find((s) => s.lift) || clips.reduce((a, s) => ((s.to - s.at) > ((a?.to ?? 0) - (a?.at ?? 0)) ? s : a), null)
-  const liftAt = liftS ? Math.round(liftS.at / BEAT) * BEAT : DUR, liftTo = liftS ? liftS.to : DUR
+  const liftAt = liftS ? Math.round(liftS.at / BEAT) * BEAT : DUR, liftTo = liftS ? (liftS.liftTo ?? liftS.to) : DUR
   const section = (t) => t >= endAt ? 'end' : t < onAt ? 'intro' : (t >= liftAt - BAR && t < liftAt) ? 'break' : (t >= liftAt && t < liftTo) ? 'lift' : t >= liftTo ? 'verse2' : 'verse'
   const patA = MUSIC.pat, patB = patA.map((p, k) => (k % 2 ? patA[(k + 3) % patA.length] : p))
   const patC = patA.map((p, k) => (p === null ? null : (p + (k % 4 === 3 ? 2 : 0))))

@@ -102,7 +102,9 @@ const SC = TL.scenes.map((s, i) => {
   const o = { ...s, i, sec }
 
   if (s.kind === 'hook') {
-    sec.style.background = B.paper
+    // A card may sit on a brand background (ground) with light type (ink): a dark ground reads richer than paper.
+    sec.style.background = s.ground ? bgCss(s.ground) : B.paper
+    if (s.ink) sec.style.color = s.ink
     const head = el('div', 'h', sec)
     Object.assign(head.style, { top: (s.top ?? 300) + 'px', fontSize: (s.size ?? 156) + 'px', letterSpacing: B.font.tracking })
     if (MO.hookAlign === 'left') Object.assign(head.style, { textAlign: 'left', paddingLeft: '170px' })
@@ -112,7 +114,7 @@ const SC = TL.scenes.map((s, i) => {
     o.wordEls = [...head.querySelectorAll('.w')]
     o.ghosts = B.hookExit === 'ghost' ? B.ghosts.map((c) => {
       const g = head.cloneNode(true)
-      g.style.color = c; g.style.mixBlendMode = 'multiply'
+      g.style.color = c; g.style.mixBlendMode = s.ink ? 'screen' : 'multiply' // echoes glow on a dark ground
       g.querySelectorAll('i').forEach((x) => x.remove())
       sec.insertBefore(g, head)
       return { el: g, words: [...g.querySelectorAll('.w')] }
@@ -123,8 +125,10 @@ const SC = TL.scenes.map((s, i) => {
       if (MO.hookAlign === 'left') Object.assign(o.subEl.style, { textAlign: 'left', paddingLeft: '170px' })
       o.subEl.innerHTML = mk(s.sub)
     }
-    const spots = [[250, 820], [1580, 800], [120, 180], [1700, 150], [900, 860], [60, 520]]
-    o.sprites = (s.sprites || []).map((name, j) => ({ el: mkSprite(name, 150, sec), x: spots[j % spots.length][0], y: spots[j % spots.length][1], j }))
+    // Sprites: optional per-card spots [x, y], spriteSize (number or per sprite) and spriteAt (entry times, scene s).
+    const spots = s.spots || [[250, 820], [1580, 800], [120, 180], [1700, 150], [900, 860], [60, 520]]
+    const size = (j) => (Array.isArray(s.spriteSize) ? s.spriteSize[j] : s.spriteSize) || 150
+    o.sprites = (s.sprites || []).map((name, j) => ({ el: mkSprite(name, size(j), sec), x: spots[j % spots.length][0], y: spots[j % spots.length][1], j }))
   }
 
   if (s.kind === 'clip') {
@@ -151,7 +155,8 @@ const SC = TL.scenes.map((s, i) => {
   }
 
   if (s.kind === 'end') {
-    sec.style.background = B.paper
+    sec.style.background = s.ground ? bgCss(s.ground) : B.paper
+    if (s.ink) sec.style.color = s.ink
     o.logoEl = el('div', 'logo', sec)
     o.logoEl.style.top = (s.logoTop ?? 330) + 'px'
     if (B.logo) {
@@ -172,9 +177,11 @@ const SC = TL.scenes.map((s, i) => {
     o.smallEl.innerHTML = mk(s.small || '')
     // Up to 8 sprites on an ellipse around the lockup, filling the corners first.
     const DEG = [150, 30, -150, -30, 115, 65, -115, -65]
-    o.orbit = Object.keys(B.sprites || {}).slice(0, 8).map((name, j) => {
+    // orbit: which sprites circle the lockup (default: all of them); orbitSize px; orbitR [rx, ry].
+    o.orbit = (s.orbit || Object.keys(B.sprites || {})).slice(0, 8).map((name, j) => {
       const a = (DEG[j] * Math.PI) / 180
-      return { el: mkSprite(name, 150, sec), x: 960 + Math.cos(a) * 700 - 75, y: 540 - Math.sin(a) * 370 - 75, j }
+      const z = s.orbitSize || 150
+      return { el: mkSprite(name, z, sec), x: 960 + Math.cos(a) * (s.orbitR?.[0] ?? 700) - z / 2, y: 540 - Math.sin(a) * (s.orbitR?.[1] ?? 370) - z / 2, j }
     })
   }
   return o
@@ -271,7 +278,7 @@ async function render(t) {
         s.subEl.style.transform = `translateY(${(1 - k) * 40}px)`
       }
       s.sprites.forEach(({ el, x, y, j }) => {
-        const k = spring(l - 0.5 - j * 0.12, 170, 11)
+        const k = spring(l - (s.spriteAt ? s.spriteAt[j] : 0.5 + j * 0.12), 170, 11)
         el.style.transform = `translate(${x}px, ${lerp(y + 260, y, k) + Math.sin(l * 2.4 + j) * 10}px) rotate(${(1 - k) * 30 + Math.sin(l * 1.8 + j) * 5}deg) scale(${0.6 + 0.4 * clamp(k, 0, 1.2)})`
         el.style.opacity = clamp(k * 2) * (1 - ex)
       })
@@ -286,7 +293,7 @@ async function render(t) {
     }
 
     if (s.kind === 'clip') {
-      const src = s.off + l * s.speed
+      const src = TL.srcAt(s, l)
       const file = `${s.take.dir}/${frameAt(s.take, src)}`
       if (s.img.getAttribute('src') !== file) { s.img.src = file; await s.img.decode().catch(() => {}) }
       // The window rises in under the wipe; the background drifts slowly.
@@ -369,7 +376,7 @@ window.cadence = (fps = 60) => SC.filter((s) => s.kind === 'clip').map((s) => {
   let prev = null, run = 0, longest = 0, at = 0
   const seen = new Set()
   for (let l = 0; l < s.to - s.at; l += 1 / fps) {
-    const f = frameAt(s.take, s.off + l * s.speed)
+    const f = frameAt(s.take, TL.srcAt(s, l))
     seen.add(f)
     if (f === prev) { if (++run > longest) { longest = run; at = s.at + l } } else run = 0
     prev = f
@@ -382,7 +389,7 @@ window.lint = () => {
   for (const s of SC.filter((s) => s.kind === 'clip')) {
     // The last ~0.4s of a scene is hidden under the next wipe, so a freeze there doesn't show.
     const visible = s.to - s.at - (s === SC.at(-1) ? 0 : 0.4)
-    const need = s.off + visible * s.speed, has = s.take.end ?? s.take.frames.at(-1)[0]
+    const need = TL.srcAt(s, visible), has = s.take.end ?? s.take.frames.at(-1)[0]
     if (need > has + 0.05) warn.push(`${s.id}: take "${s.take.dir}" ends at ${f2(has)}s, scene needs ${f2(need)}s (freezes ${f2((need - has) / s.speed)}s). Fix: shorten the scene by ${f2((need - has) / s.speed)}s, or record ${f2(need - has + 0.5)}s more tail`)
     const zs = (s.cam || []).map((c) => c[1])
     if (Math.max(...zs, 1) > 1.75) warn.push(`${s.id}: zoom ${Math.max(...zs)} is past ~1.7x. Fix: capture at dpr 3 or keep zoom ≤1.7`)

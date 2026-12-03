@@ -39,6 +39,13 @@ products on the same archetype still sound different. Overrides live in `directi
 - **Sound cues** in timeline.js: choose kinds that suit it (`ticks` for precise, `boing` for playful,
   `ding` for calm). Drop the click sound's loudness for calm films by keeping cues sparse.
 
+## 3b. Colour vs pace
+Pick the colour intensity and the pacing **separately** (storytelling.md §10). The proven default
+combines a dark, brand-ground colour script (dark hook, deep middle, one bright flash, paper end card)
+with a measured edit (~120–126 BPM, 3–6 s scenes, one continuous differentiator shot). When the user
+asks for "more intense", change the ground, type colour, mode, sub and kick/hat density. Keep the
+scene lengths unless they ask for a faster cut by name.
+
 ## 4. Check
 Before rendering, ask: if I swapped the logo and colours with another product I've made, would this
 film still work unchanged? If yes, the direction isn't doing its job. Change the archetype or push a

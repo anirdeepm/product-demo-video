@@ -211,7 +211,7 @@ if (writable('timeline.js')) {
     const cam = s.load
       ? `[[0, ${Math.min(z, 1.45)}, 0.34, 0.14], [0.7, ${Math.min(z, 1.45)}, 0.34, 0.14], [1.5, 1, 0.5, 0.5]]`
       : focus ? `push(${J(s.id)}, ${J(focus)}, ${z})` : `[[0, ${(z - 0.2).toFixed(2)}, 0.5, 0.42], [8, ${(z - 0.1).toFixed(2)}, 0.5, 0.42]]`
-    const extra = ['bg', 'wipe', 'wipeD', 'bgMotion', 'frame'].filter((k) => s[k] !== undefined).map((k) => `, ${k}: ${J(s[k])}`).join('')
+    const extra = ['bg', 'wipe', 'wipeD', 'bgMotion', 'frame', 'lift'].filter((k) => s[k] !== undefined).map((k) => `, ${k}: ${J(s[k])}`).join('')
     return `    { id: ${J(s.id)}, kind: 'clip', take: ${J(s.id)}, off: ${off}, speed: ${speed}, bg: ${s.bg ?? i}${s.load ? ', noCursor: true' : ''}${extra},
       len: ${s.len ?? `fit(${J(s.id)}, ${off}, ${speed}, ${minLen})`},
       cam: ${cam},${focus && !s.load ? `\n      wipeFrom: from(${J(s.id)}, ${J(focus)}),` : ''} },`
@@ -268,9 +268,9 @@ window.TL = (() => {
 
   // ---------------------------------------------------------------- SCENES
   const SCENES = [
-    { id: 'hook', kind: 'hook', len: ${SB.hook?.len ?? MO.hookLen}, lines: ${J(H.lines)}${H.sub ? `, sub: ${J(H.sub)}` : ''}${H.style ? `, style: ${J(H.style)}` : ''}, sprites: ${J(H.sprites || [])} },
+    { id: 'hook', kind: 'hook', len: ${SB.hook?.len ?? MO.hookLen}, lines: ${J(H.lines)}${H.sub ? `, sub: ${J(H.sub)}` : ''}${H.style ? `, style: ${J(H.style)}` : ''}${H.ground ? `, ground: ${J(H.ground)}` : ''}${H.ink ? `, ink: ${J(H.ink)}` : ''}, sprites: ${J(H.sprites || [])} },
 ${clips.join('\n')}
-    { id: 'end', kind: 'end', len: ${E.len ?? 3.6}, tagline: ${J(E.tagline || SB.product)}, small: ${J(E.small || '')} },
+    { id: 'end', kind: 'end', len: ${E.len ?? 3.6}, tagline: ${J(E.tagline || SB.product)}, small: ${J(E.small || '')}${E.ground ? `, ground: ${J(E.ground)}` : ''}${E.ink ? `, ink: ${J(E.ink)}` : ''} },
   ]
   let acc = 0
   for (const s of SCENES) { s.at = +acc.toFixed(3); acc += s.len }

@@ -13,6 +13,7 @@ and what a frame-by-frame critique flagged as unreadable, slow, or off-brand.
 7. Transitions
 8. Hook and end card
 9. Brand fidelity
+10. Colour and pace are separate dials
 
 ## 1. Shape of the film
 
@@ -20,7 +21,7 @@ and what a frame-by-frame critique flagged as unreadable, slow, or off-brand.
 
 | Beat | Length | What it does |
 |---|---|---|
-| Hook | 2–2.5 s | One bold line (≤6 words) with one highlighted word, on the brand's paper colour. Brand illustrations bob in. Text on screen within 0.2 s. |
+| Hook | 2–2.5 s | One bold line (≤6 words) with one highlighted word, on the brand's darkest ground (or paper for a quiet brand; see §10). Brand illustrations bob in. Text on screen within 0.2 s. |
 | 3–5 product scenes | 3–6 s each | One journey or effect each. Real footage in the framed window on a brand gradient. One or two captions each. |
 | End card | 3–4 s | Logo lands, tagline with one highlighted word, a small line (URL, "live now", or "Built with …"). Illustrations orbit in. |
 
@@ -147,3 +148,32 @@ whole subject, never an arbitrary window:
 - Gradient backgrounds come from the brand's own gradient. Add grain to stop banding in the encode.
 - Neutral blacks and paper colours match the app's, not a generic #000 / navy.
 - Only use weights the product uses. Light (300) text on gradients fails contrast.
+
+## 10. Colour and pace are separate dials
+
+From a side-by-side review of two cuts of the same film (Chessplain, Dec 2026). The user's verdict:
+the **intense cut had the better colour**, and the **calm cut had the better pacing**. Treat them as
+independent choices. A request for "more intense / dramatic" changes colour, type and sound. It does
+not change the edit.
+
+**Colour (what the intense cut got right)**
+- Put the hook on the brand's darkest ground (a night/ink background from the brand kit) with light
+  type (`ink: paper`) and the accent as the highlighter. Lime on near-black pops far harder than on cream.
+- Use a colour script, not a cycle: dark grounds (night → the brand's deep gradient) build through
+  the middle. Then one **bright brand flash** (e.g. the lime gradient) marks the reward beat, and the
+  end card returns to paper as the release. Light → dark → bright → paper reads as a story arc.
+- Echo/ghost hook exits glow on dark (`screen` blend) and look flat on paper (`multiply`).
+- Wipes in deep brand colours plus one accent ring. Avoid pastel-on-pastel.
+- The product window stays true-colour. Never grade or tint the UI to "match" a dark film.
+
+**Pace (what the calm cut got right)**
+- About 120–126 BPM, with scenes of 3.3–6 s and the differentiator the longest (~5.5–6 s), total ~23 s.
+  Cuts on the beat, but not on every beat.
+- Keep the differentiator **one continuous shot**. Splitting it into two hard-cut shots for drama
+  breaks the cause → effect the viewer needs, and reads as rushed. To tighten a long payoff, use a
+  time remap (`remap`: fast through still holds, ≤1.15× through motion) instead of a cut.
+- Push-ins ease over ~0.6 s and arrive before the moment. Fast 0.3 s "punches" on every scene read as
+  nervous. Use at most one punch in the film, on the single most dramatic payoff.
+- Hard, very short wipes (≤0.15 s) only between beats of the same idea. Between ideas, use ~0.26–0.36 s.
+- Intensity on a calm edit comes from: a darker key or mode, a deeper sub, kick/hat density (which can
+  lift only on the differentiator), lower-pitched impact cues, and the colour script above.

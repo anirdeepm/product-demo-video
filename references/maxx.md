@@ -41,10 +41,13 @@ connector, free account) gives better references, then fetch:
    - Framing per scene (`window` for clarity, `tilt` for a hero reveal, `bleed` for immersion when no
      key UI sits in the bottom 12%).
    - A colour script: which brand background behind which scene, building to the differentiator.
+     Default arc: dark brand ground for the hook (light type) → deep grounds through the middle → one
+     bright brand flash on the reward beat → paper end card (storytelling.md §10). Use the brand kit's
+     own backgrounds as `ground` on hook/end cards, not only behind clips.
    - The type of the hook (`style`, alignment, size).
 4. **Camera language**: how this film moves. For example, "slow deliberate pushes, one pan to the payoff,
    wide only for the layout reveal". Every scene's camera must follow it.
-5. **Rhythm**: scene lengths from the references' pace (cuts/min → s/scene), within storytelling.md
+5. **Rhythm** (set it independently of colour; §10): scene lengths from the references' pace (cuts/min → s/scene), within storytelling.md
    limits. Include one deliberate change of rhythm: a held beat before the differentiator, or a harder,
    faster wipe (`wipeD`) into it.
 6. **Sound**:

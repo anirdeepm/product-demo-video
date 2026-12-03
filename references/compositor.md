@@ -102,3 +102,17 @@ to −1 dBFS and returned as a 16-bit WAV.
 `render.mjs` uses ffmpeg (libx264 CRF 16, yuv420p, BT.709, AAC 192k, faststart) when installed,
 otherwise compiles `encode.swift` once (`swiftc -O`) and uses AVFoundation (H.264 High, BT.709,
 ~18 Mbps at 1080p, AAC). Either way: 1920×1080, 60 fps, a file X and LinkedIn take directly.
+
+## Scene fields added for art-directed cards and long payoffs
+
+- Hook/end cards: `ground` (a brand background, CSS or image path) and `ink` (type colour; set it to
+  the paper colour on a dark ground, which also makes ghost echoes glow). Hook cards also take
+  `spots` [[x, y]…] (film px), `spriteSize` (number or per sprite), `spriteAt` (entry times, scene s),
+  and hand-set `words` / `mark` / `exit` (scene seconds). Any number of hook-style cards may appear,
+  e.g. a staccato line ("Play it. Review it. Get it.") just before the end card.
+- End card: `orbit` (sprite names that circle the lockup), `orbitSize` px, `orbitR` [rx, ry].
+- Clip scenes: `remap` [[sceneSec, takeSec]…] replaces `off + l * speed` with a piecewise map.
+  Build it from segments `[takeSecEnd, speed]` and run fast (≤2.4×) only through holds where nothing
+  moves. `TL.srcAt` and `TL.film` follow it, so captions, cues and clicks stay in sync.
+- `lift: true` plus an optional `liftTo` (film s) lets the lift groove run on past the differentiator
+  (e.g. through the reward beat that follows).

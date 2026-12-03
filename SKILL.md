@@ -118,6 +118,10 @@ duration (`ffprobe` or `afinfo`). Keep the source folder.
   moving payoff. If an edge would, widen the subject or reshape the tile (portrait for vertical motion).
 - The score has an arrangement, not a loop: mark the differentiator scene `lift: true` so it gets the
   break → riser → impact → full groove; verses and fills vary around it.
+- Colour and pace are separate dials (storytelling.md §10): a dark brand-ground colour script (dark
+  hook, deep middle, one bright flash, paper end card) with a measured ~23 s edit, the differentiator
+  as one continuous shot (time-remap long holds, don't split it). "More intense" changes colour,
+  type and sound, not scene lengths.
 - Lint clean, plus one look at the sheet, before rendering.
 
 ## Rules that matter most (why: references/storytelling.md, read in maxx)

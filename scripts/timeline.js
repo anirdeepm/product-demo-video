@@ -61,17 +61,23 @@ window.TL = (() => {
   // ---------------------------------------------------------------- derived (don't edit)
   SCENES.forEach((s, i) => { s.to = SCENES[i + 1] ? SCENES[i + 1].at + 0.6 : END })
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]))
-  const film = (id, src) => byId[id].at + (src - byId[id].off) / byId[id].speed
+  // Scene seconds → take seconds: linear (off + l * speed), or piecewise for a scene with a remap
+  // [[sceneSec, takeSec], …] (fast through still holds, ≤1.15× through motion); film() is its inverse.
+  const seg = (R, v, k) => { let i = 1; while (i < R.length - 1 && v > R[i][k]) i++; return [R[i - 1], R[i]] }
+  const srcAt = (s, l) => { if (!s.remap) return s.off + l * s.speed; const [[a0, b0], [a1, b1]] = seg(s.remap, l, 0); return b0 + ((l - a0) * (b1 - b0)) / (a1 - a0) }
+  const film = (id, src) => { const s = byId[id]; if (!s.remap) return s.at + (src - s.off) / s.speed; const [[a0, b0], [a1, b1]] = seg(s.remap, src, 1); return s.at + a0 + ((src - b0) * (a1 - a0)) / (b1 - b0) }
   const tokens = (line) => line.replace(/<mk>(.*?)<\/mk>/g, (_, w) => `<mk>${w.replace(/ /g, ' ')}</mk>`).split(' ')
-  const hook = SCENES.find((s) => s.kind === 'hook')
-  if (hook) {
+  // Every hook-style card (the opening hook, and e.g. a staccato line before the end card). Times in a
+  // card are scene seconds; words / mark / subAt / exit may be set by hand (exit in scene seconds).
+  for (const hook of SCENES.filter((s) => s.kind === 'hook')) {
+    const next = SCENES[SCENES.indexOf(hook) + 1]
     const n = hook.lines.flatMap(tokens).length
-    const exitAt = (SCENES[1]?.at ?? END) - 0.5
+    const exitAt = (next?.at ?? END) - hook.at - 0.5
     hook.words = hook.words || Array.from({ length: n }, (_, i) => 0.12 + i * 0.18)
     const mi = hook.lines.flatMap(tokens).findIndex((w) => w.includes('<mk>'))
-    hook.mark = mi >= 0 ? [hook.words[mi] + 0.14, hook.words[mi] + 0.4] : null
-    hook.subAt = hook.words.at(-1) + 0.45
-    hook.exit = [exitAt, exitAt + 0.55]
+    hook.mark = hook.mark || (mi >= 0 ? [hook.words[mi] + 0.14, hook.words[mi] + 0.4] : null)
+    hook.subAt = hook.subAt ?? hook.words.at(-1) + 0.45
+    hook.exit = (hook.exit || [exitAt, exitAt + 0.55]).map((x) => x + hook.at) // → film seconds
   }
   const end = SCENES.find((s) => s.kind === 'end')
   if (end) Object.assign(end, { logoAt: end.at + 0.32, reveal: [end.at + 0.45, end.at + 0.95], tagAt: end.at + 0.82, spritesAt: end.at + 0.45, smallAt: end.at + 1.25 })
@@ -87,6 +93,6 @@ window.TL = (() => {
   }
   // Music arrangement (audio.html): the scene marked \`lift: true\` (default: the longest clip) gets the
   // full groove, a riser and an impact; the bar before it breaks down. Set it on the differentiator.
-  return { END, scenes: SCENES, byId, film, tokens, captions: CAPTIONS(film), cues: CUES(film), clicks, wipes: SCENES.slice(1).map((s) => s.at),
+  return { END, scenes: SCENES, byId, film, srcAt, tokens, captions: CAPTIONS(film), cues: CUES(film), clicks, wipes: SCENES.slice(1).map((s) => s.at),
     frameOn: typeof frameOn === 'function' ? frameOn : undefined, spotOf: typeof spotOf === 'function' ? spotOf : undefined }
 })()
