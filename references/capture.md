@@ -42,7 +42,14 @@ await rec.take('name', prepare, act)
     slowed clock so scroll-linked animation (ScrollTrigger, scroll-timeline) sees a real scroll.
     Don't use `mouse.wheel`: it jumps in steps.
   - `a.mark('label')` — a named moment; becomes `CLIPS[take].marks.label` (film seconds) for the
-    camera, captions and sound to sync to.
+    camera, captions and sound to sync to. `a.mark('label', selector)` also records the element's
+    whole box → `CLIPS[take].spots.label = [cx, cy, w, h]` (fractions of the frame).
+  - `a.frame('label', sel1, sel2, …)` — record the **union box** of several elements as one subject
+    (the button pressed + where its result lands). Every crop and push-in is fitted to one of these.
+  - Detail takes: frames are capped at the viewport size, so zoom the app itself first, e.g.
+    `await a.p.evaluate(() => Object.assign(document.querySelector('.app-shell').style, { transform: 'scale(1.45)', transformOrigin: '55% 85%' }))`.
+    Solve the origin so the subject is centred: origin = (0.5 − c·s)/(1 − s) per axis, c = subject
+    centre, s = scale. Then `a.frame` the subject (boxes are measured after the transform).
 - Mark every moment the timeline will hang something on (open, press, scroll, result).
 - Give each action room: 120–250 ms before a press, ≥600 ms after for the result, and leave 1–2 s
   of tail at the end so the scene can be trimmed rather than run out (lint warns when it does).

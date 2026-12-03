@@ -113,6 +113,11 @@ duration (`ffprobe` or `afinfo`). Keep the source folder.
 - Every scene is one cause → effect, and the payoff is on screen: add `look` when the result appears away
   from the click.
 - Real logo and exact brand values (‹check› lines confirmed); captions say what happens, not feature names.
+- Every crop and push-in is fitted to a **measured** subject (`a.frame` in capture.mjs → `frameOn` /
+  tile `spot`), never to guessed fractions. No frame edge cuts through text, a control row or the
+  moving payoff. If an edge would, widen the subject or reshape the tile (portrait for vertical motion).
+- The score has an arrangement, not a loop: mark the differentiator scene `lift: true` so it gets the
+  break → riser → impact → full groove; verses and fills vary around it.
 - Lint clean, plus one look at the sheet, before rendering.
 
 ## Rules that matter most (why: references/storytelling.md, read in maxx)
@@ -120,5 +125,8 @@ duration (`ffprobe` or `afinfo`). Keep the source folder.
 - Quiet captions under the window, ≤6 words, held ≥2.2 s. Push in 1.3–1.7× to read; one camera move
   per beat. No crossfades between UI scenes; take speed ≤1.25×; let payoffs land.
 - Slow-motion capture (rate 0.5); never also patch rAF. Never invent UI.
+- Screencast frames are capped at the viewport size (1440 px wide), so dpr alone won't sharpen a
+  deep crop. For detail takes, scale the app itself inside the take (`.app-root{transform:scale(s)}`,
+  origin solved so the subject lands centred), then `a.frame` the subject after the zoom.
 - It must be recognisably this product's film: if a logo swap would make it fit another product,
   change the direction.

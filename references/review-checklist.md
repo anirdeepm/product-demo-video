@@ -24,6 +24,8 @@ Pacing
 Readability (judge at 720p — that's what a phone feed shows)
 - [ ] Every caption fully readable and on screen long enough (lint).
 - [ ] Captions never cover UI that matters; nothing important cropped by the camera.
+- [ ] Every crop/push-in is fitted to a measured subject (`a.frame`); no frame edge cuts through
+      text, a control row, a component outline or the moving payoff (check stills at full size).
 - [ ] The UI text the viewer must read is pushed in to ≥1.3×.
 - [ ] The cursor doesn't sit on the label it clicks.
 - [ ] No double exposures (text over text) during cuts.
@@ -40,6 +42,8 @@ Brand
 
 Sound (listen to the render)
 - [ ] Clicks land on the ripple, whooshes on the wipes, no effect louder than the music swell.
+- [ ] The music develops: quieter intro, a break before the differentiator, a lift on it, variation
+      after. If it sounds like one bar on repeat, mark the differentiator `lift: true`.
 
 ## Final verification
 

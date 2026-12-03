@@ -84,6 +84,20 @@ Timing:
 
 Keys are `[takeSec, scale, focusX, focusY]`, eased in-out, clamped to the window's edges.
 
+**Cropping (user feedback: "the cropping is quite improper").** Every crop is a frame around a
+whole subject, never an arbitrary window:
+- Measure, don't guess: in the take, `await a.frame('subject', sel1, sel2, …)` records the union box
+  of everything the viewer must see: the control pressed, the readout, *and* where the result lands.
+  Fit to it: `TL.frameOn(spot)` → `[zoom, fx, fy]` for the camera, or a tile `spot` in a custom
+  compositor (contain-fit + 5–8% pad).
+- No frame edge may cut through text, a row of controls, a component's outline or the moving payoff.
+  If the tile/zoom can't hold the subject, widen the subject to the next whole component (the whole
+  deck, not half of it) or change the tile's shape: portrait for vertical motion, wide for rows.
+- Match the tile's aspect to the subject's; don't let a wide tile pad a tall subject with half-cut UI.
+- A subject must sit fully inside the capture frame. If zooming the app for a detail take, solve the
+  transform origin so the subject is centred and inside 0–1 with a margin; recapture if it isn't.
+- Check on the stills sheet at full size: any edge touching text is a fail.
+
 - UI at 1× is unreadable on a phone. Push in to 1.3–1.7× for anything the viewer must read.
 - Go wide (1×) at most once or twice in the film: for a layout reveal or a cause-and-effect beat.
   Don't oscillate in and out — 9 camera moves in 13 s read as nervous.

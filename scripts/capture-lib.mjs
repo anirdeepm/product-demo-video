@@ -81,7 +81,19 @@ export async function createRecorder(cfg) {
       mark: async (label, target) => {
         const m = { t: now(), label }
         marks.push(m)
-        if (target) { const bb = await loc(target).boundingBox().catch(() => null); if (bb) Object.assign(m, { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }) }
+        // With a target, also record its whole box (not just the centre), so crops and push-ins can
+        // be fitted to the real component instead of guessed (see timeline.js frameOn / fitCrop).
+        if (target) { const bb = await loc(target).boundingBox().catch(() => null); if (bb) Object.assign(m, { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2, w: bb.width, h: bb.height }) }
+      },
+      // Record the union box of several elements as one subject, e.g. the button pressed AND the
+      // place its result lands: a.frame('subject', '.record.selected', '.cassette'). Use it for every
+      // crop or push-in so the whole subject (text, controls, the moving payoff) stays in frame.
+      frame: async (label, ...targets) => {
+        const boxes = (await Promise.all(targets.map((t) => loc(t).boundingBox().catch(() => null)))).filter(Boolean)
+        if (!boxes.length) throw new Error(`frame "${label}": none of ${targets.join(', ')} is on screen`)
+        const x0 = Math.min(...boxes.map((b) => b.x)), y0 = Math.min(...boxes.map((b) => b.y))
+        const x1 = Math.max(...boxes.map((b) => b.x + b.width)), y1 = Math.max(...boxes.map((b) => b.y + b.height))
+        marks.push({ t: now(), label, x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 })
       },
       wait: async (ms) => {
         const end = Date.now() + ms * F

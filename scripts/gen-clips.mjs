@@ -24,7 +24,8 @@ for (const name of fs.readdirSync(FR).sort()) {
       .filter((c, i, a) => i === 0 || c.down !== a[i - 1].down || s(c.t) - s(a[i - 1].t) > 0.008)
       .map((c) => [s(c.t), +c.x.toFixed(1), +c.y.toFixed(1), c.down ? 1 : 0]),
     marks: Object.fromEntries(m.marks.map((k) => [k.label, s(k.t)])),
-    spots: Object.fromEntries(m.marks.filter((k) => k.x != null).map((k) => [k.label, [+(k.x / m.vw).toFixed(3), +(k.y / m.vh).toFixed(3)]])),
+    // spot = [cx, cy] or, when the mark measured a box, [cx, cy, w, h] — all fractions of the app frame.
+    spots: Object.fromEntries(m.marks.filter((k) => k.x != null).map((k) => [k.label, [+(k.x / m.vw).toFixed(4), +(k.y / m.vh).toFixed(4), ...(k.w != null ? [+(k.w / m.vw).toFixed(4), +(k.h / m.vh).toFixed(4)] : [])]])),
   }
 }
 fs.writeFileSync(path.join(ROOT, 'clips.js'), 'window.CLIPS = ' + JSON.stringify(out) + '\n')

@@ -249,10 +249,21 @@ window.TL = (() => {
     const f = aim(take, m), t1 = Math.max(0.25, m - P.lead)
     const keys = [[0, 1, 0.5, 0.5], [Math.max(0, t1 - 0.75), 1, 0.5, 0.5], [t1, z, ...f]]
     const spot = (window.CLIPS[take].spots || {})[look], lt = M(take)[look]
-    if (spot && lt != null) keys.push([Math.max(m + 0.45, lt - 0.55), z, ...f], [Math.max(m + 1.0, lt), z, ...spot], [lt + 30, z, ...spot])
+    // Pan to the payoff at the same zoom, but never tighter than its measured box allows.
+    const zl = spot ? Math.min(z, frameOn(spot)[0]) : z
+    if (spot && lt != null) keys.push([Math.max(m + 0.45, lt - 0.55), zl, ...f], [Math.max(m + 1.0, lt), zl, spot[0], spot[1]], [lt + 30, zl, spot[0], spot[1]])
     else keys.push([m + 30, z, ...f])
     return keys
   }
+  // Fit the camera to a measured subject (a.mark(label, sel) / a.frame(label, ...sels) in capture.mjs):
+  // returns [zoom, fx, fy] with the whole box plus \`pad\` (fraction of the box) on screen, capped at maxZ.
+  // Use it for every push-in on something the viewer must read: the subject is never cropped.
+  function frameOn(spot, pad = 0.08, maxZ = 1.7) {
+    if (!spot || spot.length < 4) return [maxZ, spot ? spot[0] : 0.5, spot ? spot[1] : 0.5]
+    const [cx, cy, w, h] = spot
+    return [+Math.max(1, Math.min(maxZ, 1 / (w * (1 + 2 * pad)), 1 / (h * (1 + 2 * pad)))).toFixed(3), cx, cy]
+  }
+  const spotOf = (take, label) => (window.CLIPS[take]?.spots || {})[label]
   const from = (take, mark) => { const f = aim(take, M(take)[mark] ?? 0); return [Math.round(160 + f[0] * 1600), Math.round(36 + f[1] * 900)] }
 
   // ---------------------------------------------------------------- SCENES

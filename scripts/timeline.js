@@ -85,5 +85,8 @@ window.TL = (() => {
       if (t > s.at && t < s.to - 0.6) clicks.push(t)
     })
   }
-  return { END, scenes: SCENES, byId, film, tokens, captions: CAPTIONS(film), cues: CUES(film), clicks, wipes: SCENES.slice(1).map((s) => s.at) }
+  // Music arrangement (audio.html): the scene marked \`lift: true\` (default: the longest clip) gets the
+  // full groove, a riser and an impact; the bar before it breaks down. Set it on the differentiator.
+  return { END, scenes: SCENES, byId, film, tokens, captions: CAPTIONS(film), cues: CUES(film), clicks, wipes: SCENES.slice(1).map((s) => s.at),
+    frameOn: typeof frameOn === 'function' ? frameOn : undefined, spotOf: typeof spotOf === 'function' ? spotOf : undefined }
 })()
