@@ -14,6 +14,7 @@ and what a frame-by-frame critique flagged as unreadable, slow, or off-brand.
 8. Hook and end card
 9. Brand fidelity
 10. Colour and pace are separate dials
+11. The premium finish (why Apple's films look expensive)
 
 ## 1. Shape of the film
 
@@ -21,7 +22,7 @@ and what a frame-by-frame critique flagged as unreadable, slow, or off-brand.
 
 | Beat | Length | What it does |
 |---|---|---|
-| Hook | 2–2.5 s | One bold line (≤6 words) with one highlighted word, on the brand's darkest ground (or paper for a quiet brand; see §10). Brand illustrations bob in. Text on screen within 0.2 s. |
+| Hook | 2–2.5 s | One bold line (≤6 words) with one highlighted word, on the void (premium) or the brand's darkest ground (§10–11). Text on screen within 0.2 s. Illustrations only in the lively finish. |
 | 3–5 product scenes | 3–6 s each | One journey or effect each. Real footage in the framed window on a brand gradient. One or two captions each. |
 | End card | 3–4 s | Logo lands, tagline with one highlighted word, a small line (URL, "live now", or "Built with …"). Illustrations orbit in. |
 
@@ -58,7 +59,8 @@ meaning." works because the hook asks a question the scenes answer and the end c
 
 **Quiet by default.** The user does not want loud captions: no black/dark pill, no big shadowed
 slab, no bouncing mascot, no pop sound per caption. Captions should be readable and then get out
-of the way. The template does this:
+of the way. Premium (§11): plain light type on the void, in the brand's face, with the key word
+turning the accent colour; no chip, no underline. Lively, the template does this:
 
 - They sit in the gradient band *under* the product window (centre y ≈ 1008 of 1080), so they never
   cover the UI. (A bottom-centre caption over the UI covered axis labels, rows and values in every
@@ -123,7 +125,11 @@ whole subject, never an arbitrary window:
 
 ## 7. Transitions
 
-- Brand-coloured circular wipes (three concentric rings in brand colours, 60 ms apart, 0.36 s each)
+- **Premium (default): `glide`.** The cut you barely see. On the void, the next shot pushes the last
+  one across (0.5 s, eased, motion-blurred), so it reads as one camera move. Onto a different ground
+  (the paper end card) the window slides out and the ground fades up. It's silent: the music carries it.
+  `glideDir` turns it (`left` default, `right`, `up`, `down`); keep one direction for the whole film.
+- Lively: brand-coloured circular wipes (three concentric rings in brand colours, 60 ms apart, 0.36 s each)
   between scenes, opening from near where the next action happens (`wipeFrom`).
 - Avoid crossfades between UI scenes: they double-expose text on text and muddy the colours.
 - The incoming product window rises in on a spring under the wipe; the background drifts slowly.
@@ -157,6 +163,9 @@ independent choices. A request for "more intense / dramatic" changes colour, typ
 not change the edit.
 
 **Colour (what the intense cut got right)**
+- Premium (§11) refines this: the "deep middle" is the void (the app's own near-black, a breath of
+  the brand's hue), not a busy gradient, so the colour lives on the UI. The bright flash moves to a
+  card, or to a dark-UI beat, never behind a light window.
 - Put the hook on the brand's darkest ground (a night/ink background from the brand kit) with light
   type (`ink: paper`) and the accent as the highlighter. Lime on near-black pops far harder than on cream.
 - Use a colour script, not a cycle: dark grounds (night → the brand's deep gradient) build through
@@ -177,3 +186,44 @@ not change the edit.
 - Hard, very short wipes (≤0.15 s) only between beats of the same idea. Between ideas, use ~0.26–0.36 s.
 - Intensity on a calm edit comes from: a darker key or mode, a deeper sub, kick/hat density (which can
   lift only on the differentiator), lower-pitched impact cues, and the colour script above.
+
+## 11. The premium finish (why Apple's films look expensive)
+
+From a breakdown of Apple's product films by a studio that makes fintech product videos (Sep 2026).
+Restraint is the expensive look: they show less and control everything. This is the default
+`finish: 'premium'`. `finish: 'lively'` keeps the older brand-gradient look for products whose
+personality needs it (kids, community, playful consumer apps), and only when the user wants it.
+
+**1. Composition: one shot, one idea.**
+- Each scene shows one thing happening, with room around it. Don't add flashy backgrounds, glow or a
+  second effect in the same frame. The emptiness is what reads as expensive.
+- One caption per shot (lint warns on two), one camera move, and no orbiting or bobbing sprites.
+  The end card is the logo, one line and a URL.
+- Maxx toolkit: one effect per frame at most. A LYGIA ground stays near-still and void-dark. A vhs
+  look goes only where the user asks for one.
+
+**2. Typography: the brand's face, the same rules everywhere.**
+- One family, the product's own (`font.src` from its files), on the hook, the captions and the end card. Use at most
+  two weights. Lint warns when the font silently falls back to a system face.
+- Same sizes per role across the film: hook, caption, tagline and small line never change between scenes.
+
+**3. Colour: one loud thing, quiet everything else.**
+- The ground is a void: the app's own near-black (`BRAND.void`), or its paper for the end card. Never
+  `#000`, never a brand gradient behind a light window. All the colour lives on the product's UI.
+- Contrast does the work: light type on the void, the accent on one word (`emphasis: 'color'`), a
+  1px rim on the window so a dark UI still separates (`window.edge`).
+- Never bright on bright. The one flash of brand colour (backgrounds[1]) goes on a card, or behind a
+  dark UI, once per film, then the film snaps back to the void. Lint warns when there's more than one loud
+  ground, or a loud ground behind a light window.
+
+**4. Transitions: the edit disappears.**
+- `glide` (§7) between every scene. No rings, no diagonals, no hard jumps. The camera's own push-ins
+  are the only other motion.
+
+**5. Sound: music locked to the cut, effects almost absent.**
+- Every cut lands on the score's beat. init.mjs snaps generated cuts to the beat (the cut into the `lift`
+  scene to a downbeat), and lint prints any cut more than 3 frames off.
+- Sparse effects (`sound.sfx: 'sparse'`): no hook pops, no whooshes, no sprite pops. Presses are a soft
+  tap, and there are ≤3 cues, only the hits that matter (the payoff, the reveal). The logo gets one soft hit.
+  Never louder than the music, never fighting the picture.
+

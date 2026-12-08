@@ -37,11 +37,19 @@ Smoothness
 
 Brand
 - [ ] Colours, font, weights, radii match the product's source; real logo asset; real illustrations.
-- [ ] One highlight colour on hook/end card; captions quiet (no dark pill).
+- [ ] One highlight colour on hook/end card (premium: the accent word itself); captions quiet (no dark pill).
 - [ ] Copy spelled and punctuated the product's way; consistent across captions.
 
+Restraint (premium finish, storytelling.md §11)
+- [ ] One idea per shot: one caption, one camera move, nothing decorative competing with the UI.
+- [ ] The void stays quiet; the colour is on the UI and the one accent word. At most one flash, and
+      never a bright ground behind a light window.
+- [ ] The brand's own font on every title and caption (no system fallback), the same size per role.
+- [ ] Cuts glide: you notice the product moving, not the transition.
+
 Sound (listen to the render)
-- [ ] Clicks land on the ripple, whooshes on the wipes, no effect louder than the music swell.
+- [ ] Every cut on the beat (lint). Clicks land on the ripple; premium: no whooshes, ≤3 cues, nothing
+      louder than the music swell.
 - [ ] The music develops: quieter intro, a break before the differentiator, a lift on it, variation
       after. If it sounds like one bar on repeat, mark the differentiator `lift: true`.
 

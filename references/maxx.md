@@ -1,60 +1,50 @@
 # Maxx mode
 
-Maxx makes the film curated and art-directed: grounded in real launch films, every choice made on
-purpose, and unmistakably this product's. It runs the normal workflow with these additions. Spend
+Maxx makes the film curated and art-directed: grounded in the craft of real launch films, every
+choice made on purpose, and unmistakably this product's. It runs the normal workflow with these additions. Spend
 tokens on judgement (references, direction, review), not on re-reading engine code or re-rendering.
 
-Read once: this file, `direction.md`, `storytelling.md`. Read `compositor.md` and `capture.md` only
+Read once: this file, `toolkit.md`, `direction.md`, `storytelling.md`. `TK=~/.claude/skills/product-demo-video/toolkit/toolkit.mjs`. Read `compositor.md` and `capture.md` only
 when you hand-tune those parts.
 
 ## M1. Curate references (after the scan, before the storyboard)
-**Launchscene** is a library of ~8k tech launch films, cut into scenes and annotated. Each scene has
-a role (hook, feature_reveal, demo, cta, outro), a technique (kinetic_type, ui_zoom, cursor_demo,
-masking, split_screen, 3d_mockup, light_sweep…), its pace (cuts/min) and its BPM.
-
-**With the Launchscene MCP** (tool names containing `launchscene`):
-1. `search_videos`: 2–3 launches in the category or with the same personality. Check `get_brand` for direct competitors.
-2. `search_scenes`: one plain-language query per planned beat.
-3. `reference_brief`: on the best one or two only.
-4. `find_similar_soundtrack`: on the strongest one, for tempo and energy.
-
-**Without it:** say in one line that connecting it (`https://launchscene.app/api/mcp` as a custom
-connector, free account) gives better references, then fetch:
-- `launchscene.app/search?q=<beat>`
-- `/scenes?role=hook|feature_reveal|demo|cta`
-- `/explore?tech=<technique>`
-- `/brands/<competitor>`
-- `/v/<slug>` for the style breakdown (pace, BPM, palette)
+References come from **video-shotcraft**'s recipe cards (`toolkit.md`): techniques distilled from
+real launch films, with timing and easing you can build. `node $TK setup shotcraft`, then for each
+planned beat (hook, each scene, the differentiator, end card) list one category and shortlist a card.
+If the user gives reference films of their own, use them too: run `beats grid` on their audio for
+tempo and section lengths, and look at key frames of only those films.
 
 **Curate; don't collect.**
-- Shortlist from the text annotations first, then look at the key frames of only the final 3–4
-  (images cost the most).
-- Choose references that contrast with each other: one for structure, one for motion and one for sound.
-  Don't pick three of the same kind.
-- Take structure and technique only, never footage, music, copy or brand assets.
-- Numbers marked "only annotated by AI" are estimates; sanity-check them.
+- Shortlist from the one-line index first; read in full only the ≤4 cards you will build.
+- Choose cards that contrast with each other: one for structure, one for motion, one for emphasis.
+  Don't pick three of the same kind, and at most one high-energy card (it goes on the differentiator).
+- Take technique and numbers only, never footage, music, copy or brand assets.
 
 ## M2. Art direction → `DIRECTION.md` (one page, replaces separate storyboard/reference docs)
 1. **Personality**: three words, plus what it must NOT feel like. Cite which reference proves the point.
-2. **References**: a table of link · role · technique · what we take · what we don't.
+2. **References**: a table of card (or film) · beat · technique · what we take · what we don't.
 3. **Visual language**:
    - Framing per scene (`window` for clarity, `tilt` for a hero reveal, `bleed` for immersion when no
      key UI sits in the bottom 12%).
-   - A colour script: which brand background behind which scene, building to the differentiator.
-     Default arc: dark brand ground for the hook (light type) → deep grounds through the middle → one
-     bright brand flash on the reward beat → paper end card (storytelling.md §10). Use the brand kit's
-     own backgrounds as `ground` on hook/end cards, not only behind clips.
+   - A colour script: which ground behind which scene. Premium default (storytelling.md §10–11):
+     the void for the hook (light type) → the void through the middle, so the UI carries the colour →
+     one bright brand flash on a card or a dark-UI beat → paper end card. Name the one loud thing in
+     each beat; everything else stays quiet.
    - The type of the hook (`style`, alignment, size).
 4. **Camera language**: how this film moves. For example, "slow deliberate pushes, one pan to the payoff,
    wide only for the layout reveal". Every scene's camera must follow it.
-5. **Rhythm** (set it independently of colour; §10): scene lengths from the references' pace (cuts/min → s/scene), within storytelling.md
+5. **Rhythm** (set it independently of colour; §10): scene lengths from the cards' durations (frames ÷ 30) or a reference's `beats grid` sections, within storytelling.md
    limits. Include one deliberate change of rhythm: a held beat before the differentiator, or a harder,
    faster wipe (`wipeD`) into it.
 6. **Sound**:
-   - Archetype plus overrides from the references (`music.bpmFixed` ±8 of the reference, `mode`,
+   - Archetype plus overrides (`music.bpmFixed` ±8 of a reference's `beats grid` BPM when there is one, `mode`,
      `kick`/`hat` density).
-   - A signature cue on the differentiator, and a cue on every product moment.
+   - A signature cue on the differentiator, plus at most two other hits that matter (premium: ≤3 cues
+     in all, no whooshes; the music carries the glides).
 7. **Hook options**: two hooks and two scene orders. Pick one of each and give a one-line reason.
+8. **Toolkit plan** (`toolkit.md`): one row per library use: beat · the gap it fills · item · settings ·
+   check. Default is the built-in engine; a row must name what the engine lacks there. Ask the user
+   now about anything with a licence choice (LYGIA). Set up only the libraries the plan uses.
 
 ## M3. Build from the first draft, then hand-tune
 - Write `storyboard.json` with `"mode": "maxx"`, which captures at dpr 3. Give the differentiator a spare
@@ -63,20 +53,27 @@ connector, free account) gives better references, then fetch:
   rhythm: camera keys per beat, `off`/`speed`/`len`, per-scene `wipe`/`wipeD`/`bgMotion`/`frame`,
   caption timing to marks, and `CUES` for every product moment in the score's key.
 - Use the product's own illustrations as `BRAND.sprites` (the scan lists candidates), placed on the hook and end card.
+- Build the toolkit plan, row by row (`toolkit.md`): shotcraft moves in `timeline.js`/`demo.html`,
+  LYGIA grounds (`frag:`) and post frags, the vhs look in `post.json`, and recorded sounds with
+  `sfx take`. Check each row with `stills.mjs --scene <id>` as you go, not all at the end.
 - Custom touches are welcome when the brand calls for them: a brand-shaped wipe, the product's own
   easing, a mascot reaction. Write them as pure functions of `t` in demo.html, and grep for the
   section you need rather than reading the whole file.
 
 ## M4. Review like a director
 - **Pass 1**: the `stills.mjs stills` full sheet. Run the whole `review-checklist.md`.
-- **Pass 2**: per scene (`--scene <id> --n 6`), placed side by side against that beat's reference frame.
+- **Pass 2**: per scene (`--scene <id> --n 6`), checked against that beat's card (its timing and pitfalls) or reference frame.
   Ask four questions, and fix whatever reads weaker:
   - Does the payoff land as clearly?
   - Is the camera as decisive?
   - Is the type as confident?
   - Does the cut hit the beat?
-- **Stop** when both passes are clean. Don't loop. If the Launchscene `launchscene-check-render` /
-  `launchscene-timing-check` skills are installed, run them on the MP4.
+  - Is anything in the frame competing with the product? (One loud thing; storytelling.md §11.)
+- **Beat pass** (text only, before the final render): `node render.mjs --score`, then
+  `node $TK beats check score.wav timeline.json`. Fix what it prints in `timeline.js` and re-run it until it's clean.
+- **Stop** when all passes are clean. Don't loop.
 
 ## M5. Hand-over extras
-Give `DIRECTION.md` (personality → references → choices) and, for social, which beats to reframe for 9:16.
+Give `DIRECTION.md` (personality → references → toolkit plan → choices) and, for social, which beats to
+reframe for 9:16. Name the recorded sounds chosen (so the user can listen and swap), and point to
+`toolkit.lock.json` and the credits (`sfx/credits.json`, the notices in `fx/`).

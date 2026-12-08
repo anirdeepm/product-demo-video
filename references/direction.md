@@ -35,9 +35,16 @@ products on the same archetype still sound different. Overrides live in `directi
 - **Camera**: precise/noir favour deliberate slow pushes and few moves; bold favours a decisive
   punch-in on the press.
 - **Captions**: wording matches the voice. Corner radius already follows the archetype.
-- **Backgrounds**: use the brand's own gradients or textures; `bg: 'still'` for serious products.
+- **Backgrounds**: premium uses the void, with the brand gradient as the one flash. Lively uses the
+  brand's own gradients or textures; `bg: 'still'` for serious products.
 - **Sound cues** in timeline.js: choose kinds that suit it (`ticks` for precise, `boing` for playful,
-  `ding` for calm). Drop the click sound's loudness for calm films by keeping cues sparse.
+  `ding` for calm). Premium allows ≤3 cues, only on the hits that matter.
+
+## 3a. Finish (`direction.finish`)
+`premium` is the default for every archetype (storytelling.md §11): the void ground, colour on the UI
+and one accent word, glide cuts, sparse sound. The archetype still sets the music, springs, pace and
+alignment, so a premium film still sounds and moves like its product. Choose `lively` only when
+restraint would read cold for this product (kids, community, a party app) or the user asks for it.
 
 ## 3b. Colour vs pace
 Pick the colour intensity and the pacing **separately** (storytelling.md §10). The proven default

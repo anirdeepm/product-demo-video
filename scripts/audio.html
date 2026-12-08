@@ -1,6 +1,6 @@
 <!doctype html>
 <html><body>
-<script src="clips.js"></script><script src="sfx/sfx.js" onerror="window.SFX = {}"></script><script src="brand.js"></script><script src="direction.js"></script><script src="timeline.js"></script>
+<script src="clips.js"></script><script src="sfx/sfx.js" onerror="window.SFX_DATA = {}"></script><script src="brand.js"></script><script src="direction.js"></script><script src="timeline.js"></script>
 <script>
 /* The score: a soft music bed plus small Foley-style UI sounds placed on the film's exact moments
    (from timeline.js). Rendered offline and deterministic (seeded noise). build() returns a
@@ -147,7 +147,11 @@ async function build() {
   })
 
   /* ---------------- sound effects ---------------- */
-  const fx = bus(0.9, 0.22)
+  // sparse (the premium finish, storytelling.md §11): effects almost aren't there. Only the hits that
+  // matter (each press, the CUES you chose, the logo landing), never loud. Glide cuts are silent: the
+  // music carries them. full (lively): the Foley below on every word, cut and sprite.
+  const SPARSE = DIR.sound.sfx === 'sparse'
+  const fx = bus(SPARSE ? 0.62 : 0.9, 0.22)
   let pop = (t, f, peak = 0.35, len = 0.14) => {
     const o = ctx.createOscillator(); o.type = 'sine'
     o.frequency.setValueAtTime(f * 1.9, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05)
@@ -212,38 +216,49 @@ async function build() {
     }
   }
 
-  // Project sound effects (references/sounds.md): sfx/sfx.js may define window.SFX[role] =
-  // (ctx, out, t, ...args) => { schedule nodes on ctx at time t, connected to out }. Each role it
-  // defines replaces the built-in synth for every moment that role is used (hook, wipes, clicks, cues, end card).
-  const SFX = window.SFX || {}
-  const failed = {}
-  const ext = (role, builtIn) => (typeof SFX[role] !== 'function' ? builtIn : (t, ...a) => {
-    if (failed[role]) return builtIn(t, ...a)
-    try { SFX[role](ctx, fx, t, ...a) } catch (e) {
-      failed[role] = true
-      console.log(`sfx: ${role} failed (${e.message}), using the built-in sound`)
-      builtIn(t, ...a)
+  // Recorded sounds (maxx: sfx/sfx.js from `toolkit.mjs sfx take`). Each role there replaces the synth
+  // wherever that role is used, at the call's own level (the sample peaks at the synth's peak), the
+  // sample's loudest moment (hit) landing where the synth's would. Pitched calls keep their rise.
+  const SAMPLE = { // role: [index of peak in the call's args, index of frequency or -1, reference frequency]
+    pop: [1, 0, hz(76)], tick: [1, 0, 2400], ding: [1, 0, hz(84)], boing: [1, 0, 220],
+    click: [0, -1], whoosh: [1, -1], sweep: [1, -1], run: [-1, -1],
+  }
+  const DEF_PEAK = { pop: 0.35, tick: 0.12, ding: 0.22, boing: 0.3, click: 0.32, whoosh: 0.3, sweep: 0.12, run: 0.2 }
+  const used = []
+  for (const [role, d] of Object.entries(window.SFX_DATA || {})) {
+    if (!SAMPLE[role]) continue
+    const bytes = Uint8Array.from(atob(d.wav), (c) => c.charCodeAt(0))
+    const buf = await ctx.decodeAudioData(bytes.buffer)
+    const [pk, fi, ref] = SAMPLE[role]
+    const play = (t, ...a) => {
+      const src = ctx.createBufferSource(); src.buffer = buf
+      const f = fi >= 0 ? a[fi] : null
+      src.playbackRate.value = f && ref ? Math.min(1.6, Math.max(0.6, f / ref)) : 1
+      const g = ctx.createGain(); g.gain.value = (pk >= 0 && a[pk] != null ? a[pk] : DEF_PEAK[role])
+      // a swell (whoosh, sweep) peaks mid-way through the synth's d; a hit lands on t
+      const land = role === 'whoosh' || role === 'sweep' ? t + (a[0] ?? 0.45) * 0.5 : t
+      src.connect(g).connect(fx); src.start(Math.max(0, land - (d.hit || 0) / src.playbackRate.value))
     }
-  })
-  pop = ext('pop', pop); whoosh = ext('whoosh', whoosh); sweep = ext('sweep', sweep); click = ext('click', click)
-  tick = ext('tick', tick); ding = ext('ding', ding); boing = ext('boing', boing); run = ext('run', run)
-  const used = Object.keys(SFX).filter((k) => typeof SFX[k] === 'function')
-  if (used.length) console.log('sfx: project sounds for ' + used.join(', '))
+    ;({ pop: () => (pop = play), tick: () => (tick = play), ding: () => (ding = play), boing: () => (boing = play), click: () => (click = play),
+      whoosh: () => (whoosh = play), sweep: () => (sweep = play), run: () => (run = (t) => play(t)) })[role]()
+    used.push(role)
+  }
+  if (used.length) console.log('sfx: recorded sounds for ' + used.join(', '))
 
   // Hook: one pop per word, rising through the scale; a sweep as the highlighter draws.
-  if (hook) {
+  if (hook && !SPARSE) {
     const scale = DIR.keyNotes.map((m) => m - 12)
     hook.words.forEach((t, i) => pop(t, hz(scale[i % scale.length]), i === hook.words.length - 1 ? 0.42 : 0.28))
     if (hook.mark) sweep(hook.mark[0], 0.24)
     if (hook.sub) pop(hook.subAt, hz(70), 0.18)
     fade(hook.exit[0], hook.exit[1] - hook.exit[0] + 0.1)
   }
-  // A whoosh into every cut.
-  TL.wipes.forEach((t) => whoosh(t - 0.05, 0.46, 0.28, 350, 5000))
+  // A whoosh into every cut that wipes (a glide is silent).
+  scenes.slice(1).forEach((s) => { if ((s.wipe || DIR.motion.wipe) !== 'glide') whoosh(s.at - 0.05, 0.46, SPARSE ? 0.16 : 0.28, 350, 5000) })
   // Captions stay quiet by default: at most a soft tick.
   if (BRAND.caption.sound) TL.captions.forEach(([a]) => tick(a + 0.05, 1900, 0.04))
-  // Every press in the takes clicks.
-  TL.clicks.forEach((t) => click(t))
+  // Every press in the takes clicks (a soft tap in sparse).
+  TL.clicks.forEach((t) => click(t, SPARSE ? 0.16 : 0.32))
   // Product moments from timeline.js
   for (const [t, kind, ...args] of TL.cues) {
     if (kind === 'ticks') { const [n = 7, gap = 0.05] = args; for (let i = 0; i < n; i++) tick(t + i * gap, 1800 + i * 110, 0.05) }
@@ -253,8 +268,9 @@ async function build() {
     else if (kind === 'pop') pop(t, args[0] ?? hz(76), 0.2)
     else if (kind === 'whoosh') whoosh(t, args[0] ?? 0.4, 0.22)
   }
-  // End card
-  if (end) {
+  // End card: sparse keeps one soft hit as the logo lands; the tonic bloom does the rest.
+  if (end && SPARSE) ding(end.logoAt + 0.04, hz(89), 0.09)
+  else if (end) {
     boing(end.logoAt + 0.03, 175, 0.3)
     sweep(end.reveal[0], 0.28)
     Object.keys(BRAND.sprites || {}).slice(0, 8).forEach((_, i) => pop(end.spritesAt + i * 0.075, hz([72, 74, 76, 79, 81, 84, 86, 88][i]), 0.13, 0.1))

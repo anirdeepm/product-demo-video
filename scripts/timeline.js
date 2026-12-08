@@ -34,7 +34,8 @@ window.TL = (() => {
       cam: [[0, 1, 0.5, 0.5], [(f.press ?? 1) - 0.55, 1.5, ...aim('feature', f.press ?? 1)], [9, 1.5, ...aim('feature', f.press ?? 1)]],
       wipeFrom: [1500, 300], // where the rings open from: near the action that follows
       // Optional per-scene overrides of BRAND.direction.motion (maxx mode):
-      // wipe: 'circle'|'slide'|'diag'|'drop', wipeD: sec, bgMotion: 'drift'|'still', frame: 'window'|'tilt'|'bleed'; hook scenes take style: 'rise'|'mask'|'fade'
+      // wipe: 'glide'|'circle'|'slide'|'diag'|'drop', wipeD: sec, glideDir: 'left'|'right'|'up'|'down', bgMotion: 'drift'|'still',
+      // frame: 'window'|'tilt'|'bleed'; hook scenes take style: 'rise'|'mask'|'fade'
     },
     {
       id: 'end', kind: 'end', at: 9.6,

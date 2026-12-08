@@ -12,21 +12,37 @@ the score, then reviews preview frames before rendering.
 - **normal** (default): lean on tokens. Claude scans the running app for brand values and controls,
   writes a short `storyboard.json`, and a generator produces the first cut. It's on-brand, with a
   personality archetype setting the music and motion.
-- **maxx** (say "maxx"): reference-led and art-directed. Claude curates real launch-film references from
-  [Launchscene](https://launchscene.app) (its MCP if connected), writes a one-page art direction, and
-  hand-tunes camera, rhythm, framing and sound, then reviews each scene against the references.
+- **maxx** (say "maxx"): art-directed. Claude writes a one-page art direction with a **toolkit plan**:
+  which of five libraries each beat needs, if any. Then it hand-tunes camera, rhythm, framing and
+  sound, and checks every cut against the beat.
+
+## The maxx toolkit
+
+Fetched once into `~/.cache/product-demo-video` and used only where the plan names a gap
+(`references/toolkit.md`):
+
+| Library | Used for |
+|---|---|
+| [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | 124 shot recipes from launch films (timing, easing, choreography), rebuilt in the film's own engine |
+| [librosa](https://github.com/librosa/librosa) | the beat check: every cut and cue against the score, and what is actually heard there; tempo of reference audio |
+| [LYGIA](https://github.com/patriciogonzalezvivo/lygia) | shader grounds and light passes (noise, colour, SDF). Prosperity/Patron licence: free for noncommercial use, so Claude asks first |
+| [vhs-productions](https://github.com/dmitrykurash/vhs-productions) | at most one analogue look (tape, tube, lens) on a card or one beat |
+| [Lots of Sounds](https://github.com/lotsofsounds/free-sound-effects-api) | recorded CC0 UI sounds (click, whoosh, ding…) in place of the synth's |
+
+Needs Node, Python 3 and git; `node toolkit/toolkit.mjs setup all` takes about 1.5 minutes.
 
 ## What the films look like
 
+- Restraint by default (the premium finish, after how Apple's product films look expensive): one idea
+  per shot, a quiet void behind the product, colour only on the UI and one accent word, cuts you barely
+  notice, sound effects only where they matter. `finish: 'lively'` brings back brand gradients and wipes
 - A hook line with one highlighted word, then 3–5 short scenes of the real product, then an end card
-- The app in a rounded window on your brand gradient (or tilted, or full-bleed), with grain
+- The app in a rounded window on a quiet void (lively: your brand gradient), tilted or full-bleed if you like
 - Camera push-ins that follow the cursor to the action, then pan to where the result appears
 - A drawn cursor with click ripples
-- Brand-colour wipes between scenes (circle, slide, diagonal or drop, by personality)
-- Quiet captions under the window: a soft frosted chip with a thin accent underline on one word
-- A synthesized music bed (key, tempo, progression and rhythm vary per product) plus UI sounds synced to the picture
-- UI and interaction sounds from [Bencho](https://bencho.dev/sounds) when you connect the Bencho MCP
-  (Bencho Pro), adapted into the score at the exact frames; built-in synth sounds otherwise
+- Gliding cuts between scenes, every one on the beat (lively: brand-colour circle, slide, diagonal or drop wipes)
+- Quiet captions under the window: plain type with the key word in the accent (lively: a frosted chip)
+- A synthesized music bed (key, tempo, progression and rhythm vary per product) plus UI sounds synced to the picture (synthesized, or recorded CC0 samples in maxx)
 - Smooth motion: takes are recorded in 2× slow motion, then played back at normal speed
 
 ## Install
@@ -39,18 +55,9 @@ git clone https://github.com/anirdeepm/product-demo-video ~/.claude/skills/produ
 
 Then ask Claude Code for a demo, for example: "make a 25-second launch video of this app for X".
 
-## Optional: Bencho sounds
+## Changes
 
-Connect the [Bencho MCP](https://bencho.dev/mcp) with your own Bencho Pro key and the skill fetches
-UI sounds (clicks, swooshes, ticks, chimes) for each film:
-
-```bash
-claude mcp add --transport http bencho "https://bencho.dev/api/mcp?key=YOUR_KEY"
-```
-
-The sounds are fetched into each project's `sfx/` folder under your own Bencho licence. This
-repository contains no Bencho sounds. Without the MCP, the 30 free sounds on bencho.dev (MIT) can be
-pasted in by hand, or the built-in synthesized effects are used.
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Requirements
 

@@ -1,4 +1,4 @@
-// Creative direction: turns BRAND.direction ({ archetype, seed, music?, motion? }) into concrete
+// Creative direction: turns BRAND.direction ({ archetype, finish?, seed, music?, motion?, sound? }) into concrete
 // music + motion settings, so each product gets its own sound and movement, not one template.
 // Loaded by demo.html and audio.html after brand.js. Archetypes are starting points: pick one that
 // fits the product's personality (references/direction.md), then override single fields in brand.js.
@@ -9,7 +9,7 @@
     major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10],
     lydian: [0, 2, 4, 6, 7, 9, 11], mixolydian: [0, 2, 4, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10],
   }
-  // motion: hook 'rise'|'mask'|'fade' · wipe 'circle'|'slide'|'diag'|'drop' · bg 'drift'|'still' ·
+  // motion: hook 'rise'|'mask'|'fade' · wipe 'glide'|'circle'|'slide'|'diag'|'drop' · bg 'drift'|'still' ·
   // frame 'window'|'tilt'|'bleed' · zoom = push-in for reading · speed/maxLen = take pace and longest
   // scene (init.mjs) · lead = s the camera settles before a press · hookLen = hook seconds.
   // Arp patterns are step indices into the chord (null = rest); length = steps per bar (8 or 16).
@@ -56,6 +56,15 @@
     },
   }
 
+  // The finish (storytelling.md §11), separate from the archetype. 'premium' (default) is restraint, after
+  // how Apple's product films are cut: a quiet void ground, colour only on the product and one accent word,
+  // invisible gliding cuts, and almost no sound effects. 'lively' keeps the archetype's ring wipes, brand
+  // gradients, highlighter and full Foley. Explicit direction.motion fields still win.
+  const FINISH = {
+    premium: { motion: { wipe: 'glide', wipeD: 0.5 }, sound: { sfx: 'sparse' } },
+    lively: { motion: {}, sound: { sfx: 'full' } },
+  }
+
   const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 }
   const pickBy = (h, arr, salt) => arr[hash(h + ':' + salt) % arr.length]
 
@@ -65,7 +74,9 @@
     const seed = d.seed || B.wordmark || B.font.family
     const base = ARCH[name]
     const m = { ...base.music, ...(d.music || {}) }
-    const mo = { ...base.motion, ...(d.motion || {}) }
+    const finish = FINISH[d.finish] ? d.finish : 'premium'
+    const mo = { ...base.motion, ...FINISH[finish].motion, ...(d.motion || {}) }
+    const sound = { ...FINISH[finish].sound, ...(d.sound || {}) }
     const scale = MODES[m.mode] || MODES.major
     const root = m.root ?? pickBy(seed, m.roots, 'root')
     const bpm = m.bpmFixed ?? Math.round(m.bpm[0] + (hash(seed + ':bpm') % (m.bpm[1] - m.bpm[0] + 1)))
@@ -78,7 +89,7 @@
     return {
       name, seed, mode: m.mode, bpm, root, scale, chords, pat,
       bloom: [tonic[0], tonic[1] + 12, tonic[2] + 12, tonic[3] + 12, tonic[0] + 24, tonic[2] + 24, tonic[3] + 24],
-      music: m, motion: mo,
+      music: m, motion: mo, finish, sound,
       // A rising run through the key, used for hook pops and run cues.
       keyNotes: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => root + 24 + scale[i % 7] + 12 * Math.floor(i / 7)),
     }

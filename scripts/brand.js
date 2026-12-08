@@ -7,7 +7,9 @@ window.BRAND = {
   // archetype: 'playful' | 'precise' | 'bold' | 'calm' | 'noir'. seed: any string unique to the
   // product; it varies key, tempo, progression and pattern. Override single fields in music / motion
   // (see direction.js), e.g. music: { mode: 'minor', bpmFixed: 90 }, motion: { wipe: 'drop' }.
-  direction: { archetype: 'playful', seed: 'Product', music: {}, motion: {} },
+  // finish: 'premium' (default; storytelling.md §11: quiet void ground, colour only on the UI and one
+  // accent word, glide cuts, sparse sound) or 'lively' (ring wipes, brand gradients, highlighter, full Foley).
+  direction: { archetype: 'playful', finish: 'premium', seed: 'Product', music: {}, motion: {} },
   font: {
     family: 'Inter',
     src: 'assets/font.woff2', // a woff2 copied from the product; null to rely on an installed font
@@ -17,7 +19,10 @@ window.BRAND = {
   paper: '#f4f2ef', // ground for the hook and end card (the product's window/page colour)
   ink: '#0a0a0a',
   muted: '#666666',
-  marker: '#fbff00', // highlighter behind <mk> words on the hook and end card, and the click ripple
+  marker: '#fbff00', // the accent: the <mk> word's colour (premium) or highlighter (lively), and the click ripple
+  void: '#0b0b0d', // premium: the quiet ground behind the hook and every scene (the app's own near-black)
+  voidInk: '#f5f5f7', // type on the void
+  emphasis: 'color', // <mk> words: 'color' (turn the accent) or 'mark' (a highlighter block draws in)
 
   // Behind the product window: CSS backgrounds or image paths (the brand gradient), cycled per scene.
   backgrounds: [
@@ -25,7 +30,7 @@ window.BRAND = {
     'linear-gradient(200deg, #ddf678 0%, #f3f64c 20%, #e7b1db 65%, #91e5f5 100%)',
   ],
   grain: 0.35, // film grain over the backgrounds (0 to turn off)
-  window: { radius: 26, ground: '#f4f2ef' }, // match the product's own window radius and page colour
+  window: { radius: 26, ground: '#f4f2ef', edge: null }, // match the product's own radius and page colour; edge = a 1px rim colour on a dark void
 
   // Scene transitions: three concentric rings in brand colours, cycled per cut.
   wipes: [

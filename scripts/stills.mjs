@@ -9,6 +9,7 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
 import { launch } from './pw.mjs'
+import { post } from './post.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
@@ -27,7 +28,7 @@ await p.goto(pathToFileURL(path.join(ROOT, 'demo.html')).href)
 if (!(await p.evaluate(() => !!window.TL && !!window.render))) { console.log(['  ! demo.html did not load:', ...problems].join('\n  ')); process.exit(1) }
 await p.evaluate(() => window.ready)
 const END = await p.evaluate(() => window.END)
-const scenes = await p.evaluate(() => TL.scenes.map((s) => ({ id: s.id, at: s.at, to: s.to })))
+const scenes = await p.evaluate(() => TL.scenes.map((s) => ({ id: s.id, kind: s.kind, at: s.at, to: s.to })))
 const sceneAt = (t) => [...scenes].reverse().find((s) => t >= s.at)?.id || ''
 let ts
 if (tArgs.length) ts = tArgs.map(Number)
@@ -48,6 +49,7 @@ for (const t of ts) {
   await p.screenshot({ path: file, type: 'jpeg', quality: 82 })
   files.push([t, file])
 }
+problems.push(...(await post(b, ROOT, files.map(([t, file]) => ({ t, file })), scenes)))
 // Contact sheet: 4 across, each frame labelled with its film time and scene.
 const W = quick || scene ? 320 : 480, H = Math.round((W * 9) / 16)
 const cells = files.map(([t, f]) => `<figure><img src="data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}"><figcaption>${t.toFixed(2)}s · ${sceneAt(t)}</figcaption></figure>`).join('')

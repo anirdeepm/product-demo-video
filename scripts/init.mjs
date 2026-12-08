@@ -5,7 +5,7 @@
 //   node init.mjs [storyboard.json] [--force] [--only timeline]
 //
 // storyboard.json:
-// { "product": "Name", "url": "http://localhost:5173/", "archetype": "precise", "mode": "normal",
+// { "product": "Name", "url": "http://localhost:5173/", "archetype": "precise", "mode": "normal", "finish": "premium",
 //   "seed": "/* JS run in the page to store realistic data, then the page reloads */",
 //   "hideCss": "", "scroller": null,
 //   "hook": { "lines": ["Close the month", "in <mk>minutes</mk>."], "sub": "optional", "style": "mask" },
@@ -17,7 +17,8 @@
 //   "end": { "tagline": "Books, <mk>closed</mk>.", "small": "product.com" } }
 // Scene options: path, load (record the page load, no cursor), steps, focus (mark the camera pushes
 // to; "tap" marks "press"), caption, cue [mark, kind, ...args], len, off, speed, zoom, bg, wipe,
-// wipeD, bgMotion, frame ('window'|'tilt'|'bleed').
+// wipeD, glideDir, bgMotion, frame ('window'|'tilt'|'bleed'), lift.
+// finish: 'premium' (default: void ground, glide cuts, accent-coloured key word, sparse sound) | 'lively'.
 // Steps (film ms): ["tap", sel, mark?] ["to", sel, ms?, dx?, dy?] ["hover", sel, holdMs?] ["click"]
 //   ["type", text, cps?] ["press", key] ["wait", ms] ["scroll", px|"max", ms?] ["mark", label]
 //   ["goto", path] ["js", "code run in the page"] ["look", sel] (after the result appears: the camera pans
@@ -37,7 +38,8 @@ const scanPath = path.join(ROOT, 'scan.json')
 const SCAN = fs.existsSync(scanPath) ? JSON.parse(fs.readFileSync(scanPath, 'utf8')) : null
 globalThis.window = globalThis
 await import(path.join(ROOT, 'direction.js'))
-const DIR = resolveDirection({ font: {}, wordmark: SB.product, direction: { archetype: SB.archetype, seed: SB.product } })
+const FINISH = SB.finish === 'lively' ? 'lively' : 'premium'
+const DIR = resolveDirection({ font: {}, wordmark: SB.product, direction: { archetype: SB.archetype, finish: FINISH, seed: SB.product } })
 const MO = DIR.motion
 const J = (v) => JSON.stringify(v)
 const notes = []
@@ -46,13 +48,15 @@ const writable = (f) => {
   const kind = f.replace(/\.\w+$/, '')
   if (only && only !== kind) return false
   const p = path.join(ROOT, f)
-  if (force || !fs.existsSync(p) || fs.readFileSync(p, 'utf8').startsWith('// @template')) return true
+  if (force || only === kind || !fs.existsSync(p) || fs.readFileSync(p, 'utf8').startsWith('// @template')) return true
   notes.push(`${f}: kept (already edited; use --force or --only ${kind} to regenerate)`)
   return false
 }
 
 /* ------------------------------------------------------------ brand.js */
 const lum = (h) => { if (!/^#[0-9a-f]{6}$/i.test(h || '')) return 1; const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+const hex6 = (h) => /^#[0-9a-f]{6}$/i.test(h || '')
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')
 async function fetchTo(src, base) {
   try {
     const u = new URL(src)
@@ -68,7 +72,9 @@ if (writable('brand.js')) {
   fs.mkdirSync(path.join(ROOT, 'assets'), { recursive: true })
   const h = SCAN?.pages?.[0] || {}, c = h.computed || {}
   const paper = c.paper || '#f4f2ef', ink = c.ink || '#0a0a0a', dark = lum(paper) < 0.4
-  const muted = (c.text || []).find((x) => x !== ink) || (dark ? '#a0a0a8' : '#666666')
+  // Muted: a text colour of the app's that sits between ink and paper (not its white button text).
+  const grey = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v) < 40 }
+  const muted = (c.text || []).find((x) => x !== ink && hex6(x) && grey(x) && Math.abs(lum(x) - lum(paper)) > 0.3 && Math.abs(lum(x) - lum(ink)) > 0.12) || (hex6(ink) && hex6(paper) ? mixHex(ink, paper, 0.45) : dark ? '#a0a0a8' : '#666666')
   // Prefer the brand's named tokens (design intent) over colours measured on screen.
   const vc = Object.fromEntries((h.vars?.color || []).filter(([, v]) => /^#[0-9a-f]{6}$/i.test(v)))
   const named = (re) => Object.entries(vc).find(([k]) => re.test(k))?.[1]
@@ -95,27 +101,39 @@ if (writable('brand.js')) {
   const tr = parseFloat(c.headTracking) / (parseFloat(c.headSize) || 16) // px → em
   const tracking = Number.isFinite(tr) && tr < 0 ? `'${Math.max(-0.06, tr - 0.012).toFixed(3)}em'` : `'-0.035em'` // display sizes want a touch tighter
   const capChip = dark ? 'rgb(20 20 24 / 0.62)' : 'rgb(255 255 255 / 0.72)'
+  // Premium (storytelling.md §11): a void ground the colour of the app's own near-black (a touch of the
+  // brand's hue, never #000), light type on it, the accent at full strength for the one loud word, and a
+  // rim so a dark UI still separates. The brand's gradient is kept as the one flash (backgrounds[1]).
+  const P = FINISH === 'premium'
+  const inkDark = hex6(ink) && lum(ink) < 0.08 ? ink : '#0b0b0d'
+  const voidC = dark && hex6(paper) ? mixHex(paper, '#000000', 0.45) : hex6(acc) ? mixHex(mixHex(inkDark, '#000000', 0.2), acc, 0.015) : inkDark
+  const voidInk = !dark && hex6(paper) && lum(paper) > 0.8 ? paper : '#f5f5f7'
+  const accLift = hex6(acc) && lum(acc) < 0.3 ? mixHex(acc, '#ffffff', 0.35) : acc // readable on the void
   fs.writeFileSync(path.join(ROOT, 'brand.js'), `// Generated by init.mjs from scan.json. Values marked ‹check› are inferred from the running app:
 // confirm them against the theme file / logo the scan pointed to. Paths are relative to demo.html.
 window.BRAND = {
   // Personality (references/direction.md): drives music and motion. Override single fields in
   // music / motion, e.g. music: { bpmFixed: 92 }, motion: { wipe: 'drop', frame: 'tilt' }.
-  direction: { archetype: ${J(SB.archetype || 'playful')}, seed: ${J(SB.product)}, music: {}, motion: {} },
+  // finish: 'premium' (quiet void, glide cuts, sparse sound) or 'lively' (ring wipes, gradients, full Foley).
+  direction: { archetype: ${J(SB.archetype || 'playful')}, finish: ${J(FINISH)}, seed: ${J(SB.product)}, music: {}, motion: {} },
   font: { family: ${J(c.headFont || 'Inter')}, src: ${J(fontSrc)}, weight: ${weight}, tracking: ${tracking} }, // ‹check›
   paper: ${J(paper)}, // ‹check› hook / end card ground (the app's page colour)
   ink: ${J(ink)},
   muted: ${J(muted)},
-  marker: ${J(mix(acc, 50))}, // ‹check› highlighter behind <mk> words, and the click ripple
-  backgrounds: ${J(backgrounds, null, 2).replace(/\n/g, '\n  ')}, // ${brandGrads.length ? 'the brand’s own gradients' : '‹check› derived from the accent — prefer the brand’s own gradient if it has one'}
-  grain: 0.3,
-  window: { radius: ${radius}, ground: ${J(paper)} },
+  marker: ${J(P ? accLift : mix(acc, 50))}, // ‹check› ${P ? 'the one loud colour: the key word on hook / end card, and the click ripple' : 'highlighter behind <mk> words, and the click ripple'}
+${P ? `  void: ${J(voidC)}, // ‹check› the quiet ground: the app's own near-black. Colour lives on the UI, not here
+  voidInk: ${J(voidInk)}, // type on the void
+  emphasis: 'color', // the <mk> word turns the accent colour ('mark' = highlighter block)
+` : ''}  backgrounds: ${J(P ? [voidC, backgrounds[0]] : backgrounds, null, 2).replace(/\n/g, '\n  ')}, // ${P ? '[0] the void behind every scene · [1] the one flash (a card or a dark-UI beat), set bg: 1 on one scene at most' : brandGrads.length ? 'the brand’s own gradients' : '‹check› derived from the accent — prefer the brand’s own gradient if it has one'}
+  grain: ${P ? 0.15 : 0.3},
+  window: { radius: ${radius}, ground: ${J(paper)}${P ? `, edge: ${J(dark ? 'rgb(255 255 255 / 0.14)' : 'rgb(255 255 255 / 0.06)')}` : ''} },
   wipes: ${J([[acc, acc2, mix(acc, 40)], [acc2, mix(acc, 60), acc], [mix(acc2, 50), acc, acc2]])},
   hookExit: 'blur',
   ghosts: ${J([acc, acc2, mix(acc, 50)])},
   logo: ${J(logo)}, // ‹check› the real logo asset
   wordmark: ${J(SB.product)},
   sprites: {}, // the product's own illustrations, by name (scan listed candidates)
-  caption: { style: 'frost', size: 40, weight: ${Math.min(600, Math.max(500, weight))}, ink: ${J(dark ? '#f2f2f4' : '#1d1f23')}, chip: ${J(capChip)}, edge: ${J(dark ? 'rgb(255 255 255 / 0.12)' : 'rgb(255 255 255 / 0.65)')}, underline: ${J(acc)}, sprite: false, sound: false },
+  caption: { style: ${J(P ? 'plain' : 'frost')}, size: 40, weight: ${Math.min(600, Math.max(500, weight))}, ink: ${J(P ? voidInk : dark ? '#f2f2f4' : '#1d1f23')}, chip: ${J(capChip)}, edge: ${J(dark ? 'rgb(255 255 255 / 0.12)' : 'rgb(255 255 255 / 0.65)')}, underline: ${J(P ? accLift : acc)}, sprite: false, sound: false },
   cursor: { fill: ${J(dark ? '#ffffff' : ink)}, stroke: ${J(dark ? '#000000' : '#ffffff')} },
 }
 `)
@@ -211,8 +229,8 @@ if (writable('timeline.js')) {
     const cam = s.load
       ? `[[0, ${Math.min(z, 1.45)}, 0.34, 0.14], [0.7, ${Math.min(z, 1.45)}, 0.34, 0.14], [1.5, 1, 0.5, 0.5]]`
       : focus ? `push(${J(s.id)}, ${J(focus)}, ${z})` : `[[0, ${(z - 0.2).toFixed(2)}, 0.5, 0.42], [8, ${(z - 0.1).toFixed(2)}, 0.5, 0.42]]`
-    const extra = ['bg', 'wipe', 'wipeD', 'bgMotion', 'frame', 'lift'].filter((k) => s[k] !== undefined).map((k) => `, ${k}: ${J(s[k])}`).join('')
-    return `    { id: ${J(s.id)}, kind: 'clip', take: ${J(s.id)}, off: ${off}, speed: ${speed}, bg: ${s.bg ?? i}${s.load ? ', noCursor: true' : ''}${extra},
+    const extra = ['wipe', 'wipeD', 'glideDir', 'bgMotion', 'frame', 'lift'].filter((k) => s[k] !== undefined).map((k) => `, ${k}: ${J(s[k])}`).join('')
+    return `    { id: ${J(s.id)}, kind: 'clip', take: ${J(s.id)}, off: ${off}, speed: ${speed}, bg: ${s.bg ?? (FINISH === 'premium' ? 0 : i)}${s.load ? ', noCursor: true' : ''}${extra},
       len: ${s.len ?? `fit(${J(s.id)}, ${off}, ${speed}, ${minLen})`},
       cam: ${cam},${focus && !s.load ? `\n      wipeFrom: from(${J(s.id)}, ${J(focus)}),` : ''} },`
   })
@@ -234,12 +252,15 @@ window.TL = (() => {
   const P = { maxLen: ${MO.maxLen}, lead: ${MO.lead} }
   // Scene length: end ~1.1s after the screen last changes or the last mark (the payoff lands, no dead air), never past
   // what the take holds (a scene shows len + 0.2s of take), within [min, maxLen].
+  // LIM[take] = [shortest, longest] the scene may be, for moving its cut onto the beat.
+  const LIM = {}
   const fit = (take, off, speed, min) => {
     const T = window.CLIPS[take]
     if (!T) return 4
     const last = Math.max(T.frames.at(-1)[0], ...Object.values(T.marks)), end = T.end ?? last
-    const want = Math.max(min, (last - off) / speed + 1.1)
-    return +Math.min(P.maxLen, want, Math.max(min, (end - off) / speed - 0.25)).toFixed(2)
+    const want = Math.max(min, (last - off) / speed + 1.1), hold = Math.max(min, (end - off) / speed - 0.25)
+    LIM[take] = [min, Math.min(hold, P.maxLen + 0.35)]
+    return +Math.min(P.maxLen, want, hold).toFixed(2)
   }
   // One camera move per beat: wide, then push in to the cursor and settle before the moment, then hold.
   // If the take has a "look" spot (where the payoff appeared), hold on the press, then pan there at the same zoom.
@@ -272,8 +293,28 @@ window.TL = (() => {
 ${clips.join('\n')}
     { id: 'end', kind: 'end', len: ${E.len ?? 3.6}, tagline: ${J(E.tagline || SB.product)}, small: ${J(E.small || '')}${E.ground ? `, ground: ${J(E.ground)}` : ''}${E.ink ? `, ink: ${J(E.ink)}` : ''} },
   ]
+  // The music is in the film's tempo, so every cut lands on a beat (bars start at 0): each scene's end
+  // moves to the nearest beat its limits allow; the cut into the lift scene prefers a downbeat.
+  const BEAT = 60 / (typeof resolveDirection === 'function' && window.BRAND ? resolveDirection(window.BRAND).bpm : 120)
+  // A grid point is used only within one beat of where the scene would end, so no scene stretches a bar.
+  const onBeat = (from, len, lo, hi, grids) => {
+    for (const g of grids) {
+      const k = Math.round((from + len) / g)
+      const c = [k, k - 1, k + 1].map((n) => n * g).filter((x) => x - from >= lo - 1e-6 && x - from <= hi + 1e-6 && Math.abs(x - from - len) <= BEAT + 1e-6)
+      if (c.length) return c.sort((a, b) => Math.abs(a - from - len) - Math.abs(b - from - len))[0] - from
+    }
+    return len
+  }
   let acc = 0
-  for (const s of SCENES) { s.at = +acc.toFixed(3); acc += s.len }
+  SCENES.forEach((s, i) => {
+    s.at = +acc.toFixed(3)
+    const next = SCENES[i + 1]
+    if (next) {
+      const [lo, hi] = s.kind === 'hook' ? [1.7, 2.9] : LIM[s.take] || [s.len - 0.2, s.len + 0.2]
+      s.len = onBeat(acc, s.len, lo, hi, next.lift ? [BEAT * 4, BEAT, BEAT / 2] : [BEAT, BEAT / 2])
+    }
+    acc += s.len
+  })
   const END = +acc.toFixed(2)
   const S = Object.fromEntries(SCENES.map((s, i) => [s.id, [s.at, SCENES[i + 1]?.at ?? END]]))
 

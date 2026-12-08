@@ -1,6 +1,6 @@
 ---
 name: product-demo-video
-description: Make a polished, on-brand product demo video (MP4, 1080p60, with music and sound) of a web app from real Playwright footage. UI sound effects from Bencho (bencho.dev) when its MCP is connected. Two modes - normal (lean and cheap, archetype-driven, still on-brand) and maxx (reference-led via Launchscene, art-directed, fully customised). Use whenever the user wants a demo video, launch video, promo, walkthrough, sizzle reel or feature showcase of a web app or site they built, or something to post on X, LinkedIn or Product Hunt, even if they just say "record a demo" or "make a video of this".
+description: Make a polished, on-brand product demo video (MP4, 1080p60, with music and sound) of a web app from real Playwright footage. Two modes - normal (lean and cheap, archetype-driven, still on-brand) and maxx (art-directed and fully customised, using a planned toolkit: video-shotcraft shot recipes, librosa beat checks, LYGIA shaders, vhs-productions looks and Lots of Sounds effects). Use whenever the user wants a demo video, launch video, promo, walkthrough, sizzle reel or feature showcase of a web app or site they built, or something to post on X, LinkedIn or Product Hunt, even if they just say "record a demo" or "make a video of this".
 ---
 
 # Product demo video
@@ -20,7 +20,7 @@ which mode to run, unless their request already names one ("maxx", "max", "norma
 > "Normal (quick, cheaper, still on-brand) or maxx (reference-led, art-directed, more tokens)?"
 
 Use a multiple-choice question when the harness has one. Then:
-- **maxx**: do everything below plus `references/maxx.md`.
+- **maxx**: do everything below plus `references/maxx.md`, which plans the toolkit (`references/toolkit.md`).
 - **normal**: follow only this file. It costs far less, and the floor below keeps it good.
 
 Don't skip the question because the request seems clear (a remake, a small film): the choice is
@@ -30,6 +30,8 @@ about cost and ambition, which only the user can set. Ask it once per film, not 
 - Don't open the engine files. Their interfaces are documented here and in the comments at the top
   of `brand.js` and `timeline.js`. This covers demo.html, audio.html, capture-lib.mjs, direction.js,
   init.mjs, scan.mjs, stills.mjs, render.mjs and pw.mjs. (Maxx may grep one section of demo.html for a custom touch.)
+- Maxx toolkit libraries are used only through `toolkit/toolkit.mjs` commands. Don't browse their
+  repos in the cache, beyond what `toolkit.md` names.
 - Learn the product from `scan.mjs`, not by exploring its source. Spot-read at most the 1–2 files
   the scan points to.
 - Change generated files with small edits; don't rewrite them. Don't cat `scan.json` or `clips.js`;
@@ -50,20 +52,24 @@ clickable control with a selector and position, and the source files worth a spo
 Playwright not found → `npm i -D playwright-core`.
 
 **2. Direction.** Write one line: personality, plus what the film must NOT feel like. Pick the
-archetype; it sets music, hook style, wipes, framing, springs, zoom and pace.
+archetype; it sets music, hook style, framing, springs, zoom and pace. The **finish** is separate:
+`premium` (the default; storytelling.md §11: restraint after Apple's product films: a quiet void ground,
+colour only on the UI and one accent word, gliding cuts, almost no sound effects) or `lively` (the
+archetype's ring wipes, brand gradients, highlighter and full Foley). Use lively only for a playful
+consumer or community product, or when the user asks.
 
 | `archetype` | Fits | Feels |
 |---|---|---|
-| `playful` | consumer, creative, community | bright major-7ths, springy, circle wipes |
-| `precise` | fintech, dev tools, B2B, data | dorian, firm, slide wipes, left-aligned |
-| `bold` | launches, sports, commerce | four-on-floor, fast, diagonal wipes, tilted window |
-| `calm` | wellness, editorial, reading | slow lydian pads, blur-in, drop wipes, long holds |
+| `playful` | consumer, creative, community | bright major-7ths, springy (lively: circle wipes) |
+| `precise` | fintech, dev tools, B2B, data | dorian, firm, left-aligned (lively: slide wipes) |
+| `bold` | launches, sports, commerce | four-on-floor, fast, tilted window (lively: diagonal wipes) |
+| `calm` | wellness, editorial, reading | slow lydian pads, blur-in, long holds (lively: drop wipes) |
 | `noir` | AI, security, gaming, infra | phrygian, deep sub, swung hats, sharp |
 
 **3. Storyboard → `storyboard.json`.** Hook → 3 scenes (maxx: 3–5) → end card. Pick the most visual,
 most differentiating moments, and give the differentiator the longest scene.
 ```json
-{ "product": "Ledgerly", "url": "http://localhost:5173/", "archetype": "precise", "mode": "normal",
+{ "product": "Ledgerly", "url": "http://localhost:5173/", "archetype": "precise", "mode": "normal", "finish": "premium",
   "seed": "localStorage.rows = JSON.stringify([...realistic records...])",
   "hook": { "lines": ["Close March", "in <mk>minutes</mk>."], "sub": "optional line" },
   "scenes": [
@@ -76,10 +82,11 @@ most differentiating moments, and give the differentiator the longest scene.
   - `["tap", sel]`: glide, press and mark `press`.
   - `["look", sel]`: after the result appears, the camera pans to it. Use it whenever the payoff shows up away from the click.
   - Also: `["to", sel]`, `["hover", sel, ms]`, `["type", text]`, `["press", key]`, `["scroll", px|"max", ms]`, `["wait", ms]`, `["mark", label]`, `["goto", path]`, `["js", code]`.
-- **Scene options**: `focus` (the mark to push in on), `zoom`, `speed`, `len`, `off`, `bg`, `wipe`
-  (`circle|slide|diag|drop`), `wipeD`, `bgMotion` (`drift|still`), `frame` (`window|tilt|bleed`).
+- **Scene options**: `focus` (the mark to push in on), `zoom`, `speed`, `len`, `off`, `bg` (premium:
+  0 = the void, 1 = the one flash), `wipe` (`glide|circle|slide|diag|drop`), `wipeD`, `glideDir`
+  (`left|right|up|down`), `bgMotion` (`drift|still`), `frame` (`window|tilt|bleed`), `lift` (the differentiator).
 - **Selectors**: copy them from the scan's control list.
-- **Cue kinds**: `ticks`, `boing`, `run`, `ding`, `pop`, `whoosh`.
+- **Cue kinds**: `ticks`, `boing`, `run`, `ding`, `pop`, `whoosh`. Premium: ≤3 cues, only the hits that matter.
 
 **4. Generate, capture, review.**
 ```bash
@@ -93,13 +100,6 @@ node stills.mjs stills --quick    # lint + checks; prints "clean" or exact fixes
   once. Re-check a fixed scene with `--scene <id>`.
 - Re-capture one take with `node capture.mjs frames <take>`. Re-run `init.mjs` only on files still
   marked `@template`, or with `--only timeline`.
-
-**4b. Sound effects from Bencho** (`references/sounds.md`). If the Bencho MCP is connected (Bencho
-Pro), find one sound per role the film uses (`click`, `whoosh`, `sweep`, `pop`, `tick`, `boing`, `run`,
-`ding`) and adapt each into `sfx/sfx.js`; it replaces the built-in synth for that role. Not
-connected → keep the built-in effects, and tell the user in one line that connecting the Bencho MCP
-(or pasting free sounds from bencho.dev/sounds) upgrades them. Sounds stay in the project's `sfx/`,
-never in this skill or a public repo.
 
 **5. Render and verify.** `node render.mjs "<project>/DEMO/<Product>-<name>.mp4"`. Confirm audio and
 duration (`ffprobe` or `afinfo`). Keep the source folder.
@@ -118,10 +118,12 @@ duration (`ffprobe` or `afinfo`). Keep the source folder.
   moving payoff. If an edge would, widen the subject or reshape the tile (portrait for vertical motion).
 - The score has an arrangement, not a loop: mark the differentiator scene `lift: true` so it gets the
   break → riser → impact → full groove; verses and fills vary around it.
-- Colour and pace are separate dials (storytelling.md §10): a dark brand-ground colour script (dark
-  hook, deep middle, one bright flash, paper end card) with a measured ~23 s edit, the differentiator
-  as one continuous shot (time-remap long holds, don't split it). "More intense" changes colour,
-  type and sound, not scene lengths.
+- Colour and pace are separate dials (storytelling.md §10): a dark colour script (void hook, void
+  middle with the colour on the UI, one bright flash on a card, paper end card) with a measured ~23 s
+  edit, the differentiator as one continuous shot (time-remap long holds, don't split it). "More
+  intense" changes colour, type and sound, not scene lengths.
+- Premium restraint (§11): one idea per shot, the brand's own font everywhere, one loud thing per
+  frame, invisible cuts, every cut on the beat, and sound effects only where they matter. Lint checks each one.
 - Lint clean, plus one look at the sheet, before rendering.
 
 ## Rules that matter most (why: references/storytelling.md, read in maxx)

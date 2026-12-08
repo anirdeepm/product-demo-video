@@ -42,10 +42,18 @@ drift, any effect CSS can draw. Two rules follow:
   radius from brand), the camera layer inside it, the SVG cursor and press ripple.
 - Window rises in with `spring(l - 0.05, 150, 16)`; background scales 1.10 → 1.04 over 4 s.
 - Camera: eased between keys, clamped so it never shows past the frame's edges.
-- Wipes: three ring layers per cut, below the incoming scene's z-index; the scene itself is
+- Glide (premium cuts): `glideOf(s, t)` gives each scene a section offset and opacity, and a window offset
+  and blur. On matching grounds (`o.gk`) both sections push across; onto a different ground the window
+  slides out and the ground fades up.
+- Wipes (lively): three ring layers per cut, below the incoming scene's z-index; the scene itself is
   revealed through a growing `clip-path: circle()`.
-- Hook: words split from `lines`, each springs up; `.mk > i` highlighter scales in from the left.
-- End card: logo springs + wipes in (clip-path), tagline, small line, sprites orbit in on springs.
+- Hook: words split from `lines`, each springs up. `emph()` animates the `<mk>` word: the accent colour
+  (`emphasis: 'color'`, premium) or the `.mk > i` highlighter scaling in (lively).
+- End card: logo springs + wipes in (clip-path), tagline, small line; sprites orbit in only when lively or `orbit` is set.
+  Layout options on the end scene: `logoTop`, `tagTop`, `smallTop`, and `wordSize` (a text wordmark's size; default 150).
+- Premium defaults: hook on `BRAND.void` with `voidInk`, the stage itself void, `window.edge` as a rim.
+- Lint also checks the brand font is loaded, that cuts are on the beat and, in premium, the restraint rules
+  (one loud ground, no bright on bright, ink contrast, one caption per shot, ≤3 cues).
 - Caption: one `#cap` element, styles from `BRAND.caption` (see storytelling.md §4).
 - `window.cadence()`, `window.lint()` (each warning names its fix) and `window.health(t)` power the
   checks printed by stills.mjs / render.mjs.
@@ -88,14 +96,30 @@ to −1 dBFS and returned as a 16-bit WAV.
   and hats (`off`/`16th`) only while the product is on screen. Fades in over 0.6 s; arpeggio stops
   at the end card; the tonic blooms under it. Hook pops follow the same key. Override fields in
   `BRAND.direction.music` (e.g. `{ mode: 'minor', bpmFixed: 90, kick: 'none' }`).
-- **Sound effects**, all from timeline.js: a pop per hook word (rising), a sweep as the highlighter
-  draws, a falling shimmer on the hook exit, a whoosh into every wipe, a click on every press in the
-  takes, end-card boing + sweep + sprite pops + ding.
+- **Sound effects**, all from timeline.js. Full (lively): a pop per hook word (rising), a sweep as the
+  highlighter draws, a falling shimmer on the hook exit, a whoosh into every wipe, a click on every press
+  in the takes, end-card boing + sweep + sprite pops + ding. Sparse (premium): a soft tap per press, the
+  cues, one soft ding as the logo lands, and the fx bus at 0.62; glide cuts are silent.
 - **Cues** for product moments: `[t, 'ticks', n, gap]` for staggered entrances (cards dealt),
   `'boing'` for squash/spring interactions, `'run'` for a spin or shuffle, `'pop'`, `'ding'`,
   `'whoosh'`.
 - Captions are silent by default (`BRAND.caption.sound`), so text doesn't call for attention.
 - Keep effects small: ticks ~0.05, clicks ~0.32, whooshes ~0.28 peak. The music sits at 0.5.
+
+## Toolkit hooks (maxx, references/toolkit.md)
+
+All optional: a film without these files renders exactly as before.
+- **Shader grounds**: a background or card `ground` written `'frag:<name>'` draws `FRAGS[name]` from
+  `fx/frags.js` (via `frag.js`) on a half-resolution WebGL canvas, `u_time` = scene seconds.
+- **Post passes**: `post.json` → `post.mjs` re-draws the frames inside each pass's range, after the
+  screenshot, in both stills.mjs and render.mjs: a vhs-productions look (`fx/vhs.js`, a pure function of
+  time on its WebGL 2 engine, 30 fps clock taken from t) or a frag reading the frame as `u_tex`. It is
+  mixed over the clean frame with `mix` and ramped by `fade`.
+- **Recorded sounds**: `sfx/sfx.js` (`window.SFX_DATA`, base64 WAVs) replaces the synth per role in
+  audio.html, at each call's level, with pitch following the call's frequency, and the sample's `hit`
+  landed on the synth's moment.
+- `render.mjs --score` writes `score.wav` and `timeline.json` (cuts, cues, captions, BPM) without
+  frames, for `beats check`.
 
 ## Encoding
 
