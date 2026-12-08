@@ -53,9 +53,12 @@
 <script src="frag.js"></script><script src="fx/frags.js" onerror="window.FRAGS = {}"></script>
 <script>
 const B = window.BRAND, CAP = B.caption, DIR = resolveDirection(B), MO = DIR.motion
-// The finish (storytelling.md §11): premium = a quiet void ground, colour only on the UI and one accent word.
-const PREMIUM = DIR.finish === 'premium'
+// The finish (storytelling.md §11–12): premium = a quiet void ground, colour only on the UI and one accent word;
+// expressive = loud on purpose: the hook on the darkest brand ground (backgrounds[0]) with light type.
+const PREMIUM = DIR.finish === 'premium', EXPRESSIVE = DIR.finish === 'expressive'
 const VOID = B.void || '#0b0b0d', VOID_INK = B.voidInk || '#f5f5f7'
+const HOOK_GROUND = PREMIUM ? VOID : EXPRESSIVE ? B.backgrounds[0] : B.paper
+const HOOK_INK = PREMIUM || EXPRESSIVE ? VOID_INK : B.ink
 const EMPH = B.emphasis || (PREMIUM ? 'color' : 'mark')
 const $ = (s, r = document) => r.querySelector(s)
 const el = (tag, cls, parent) => { const d = document.createElement(tag); if (cls) d.className = cls; if (parent) parent.appendChild(d); return d }
@@ -101,10 +104,14 @@ const paint = (elm, v, i) => {
 }
 const mk = (html) => html.replace(/<mk>(.*?)<\/mk>/g, '<span class="mk"><i></i>$1</span>')
 // Emphasis on <mk> words at progress k: a highlighter block drawn in ('mark'), or the word shifting
-// from the line's ink to the accent ('color').
-const emph = (root, k, base, acc) => root.querySelectorAll('.mk').forEach((m) => {
+// from the line's ink to the accent ('color'). ko (B.markInk): the word knocks out to this colour as the
+// block draws under it, so light type on a dark card still reads on a bright highlighter.
+const emph = (root, k, base, acc, ko) => root.querySelectorAll('.mk').forEach((m) => {
   if (EMPH === 'color') m.style.color = `color-mix(in oklab, ${acc} ${(clamp(k) * 100).toFixed(1)}%, ${base})`
-  else { const i = m.querySelector('i'); if (i) i.style.transform = `scaleX(${k})` }
+  else {
+    const i = m.querySelector('i'); if (i) i.style.transform = `scaleX(${k})`
+    if (ko) m.style.color = `color-mix(in oklab, ${ko} ${(clamp(k * 1.6 - 0.3) * 100).toFixed(1)}%, ${base})`
+  }
 })
 const words = (count) => (count || '').replace(/<[^>]+>/g, '').trim().split(/\s+/).filter(Boolean).length
 const spriteStyle = (d, name) => {
@@ -137,13 +144,13 @@ const SC = TL.scenes.map((s, i) => {
   stage.insertBefore(sec, $('#wipes'))
   const o = { ...s, i, sec }
   // The ground this scene sits on (a glide pushes across matching grounds and fades between different ones).
-  o.gk = String(s.kind === 'clip' ? B.backgrounds[(s.bg ?? i) % B.backgrounds.length] : s.ground || (s.kind === 'hook' && PREMIUM ? VOID : B.paper))
+  o.gk = String(s.kind === 'clip' ? B.backgrounds[(s.bg ?? i) % B.backgrounds.length] : s.ground || (s.kind === 'hook' ? HOOK_GROUND : B.paper))
 
   if (s.kind === 'hook') {
     // A card may sit on a brand background (ground) with light type (ink): a dark ground reads richer than paper.
-    // Premium: a card with no ground of its own sits on the void with light type.
-    paint(sec, s.ground || (PREMIUM ? VOID : B.paper), i)
-    o.ink = s.ink || (PREMIUM && !s.ground ? VOID_INK : B.ink)
+    // Premium: a card with no ground of its own sits on the void with light type (expressive: the darkest brand ground).
+    paint(sec, s.ground || HOOK_GROUND, i)
+    o.ink = s.ink || (!s.ground ? HOOK_INK : B.ink)
     sec.style.color = o.ink
     const head = el('div', 'h', sec)
     Object.assign(head.style, { top: (s.top ?? 300) + 'px', fontSize: (s.size ?? 156) + 'px', letterSpacing: B.font.tracking })
@@ -344,7 +351,7 @@ async function render(t) {
         else w.style.transform = `translateY(${(1 - k) * 70}px) scale(${0.82 + 0.18 * k})`
         w.style.opacity = clamp(k * (hs === 'mask' ? 4 : 2.2))
       })
-      if (s.mark) emph(s.head, eOut(prog(l, s.mark[0], s.mark[1])), s.ink, B.marker)
+      if (s.mark) emph(s.head, eOut(prog(l, s.mark[0], s.mark[1])), s.ink, B.marker, B.markInk)
       const ex = eIO(prog(t, s.exit[0], s.exit[1]))
       if (s.subEl) {
         const k = spring(l - s.subAt, 210, 14)
@@ -406,7 +413,7 @@ async function render(t) {
       const tk = spring(t - s.tagAt, 200, 14)
       s.tagEl.style.opacity = clamp(tk * 2)
       s.tagEl.style.transform = `translateY(${(1 - tk) * 36}px)`
-      emph(s.tagEl, eOut(prog(t, s.tagAt + 0.25, s.tagAt + 0.5)), s.ink, B.marker)
+      emph(s.tagEl, eOut(prog(t, s.tagAt + 0.25, s.tagAt + 0.5)), s.ink, B.marker, B.markInk)
       const sk = spring(t - s.smallAt, 200, 14)
       s.smallEl.style.opacity = clamp(sk * 2)
       s.smallEl.style.transform = `translateY(${(1 - sk) * 24}px)`
@@ -499,7 +506,10 @@ window.lint = () => {
     const g = Math.round(s.at / BEAT) * BEAT, d = s.at - g
     if (Math.abs(d) > 0.05) warn.push(`cut into ${s.id} at ${f2(s.at)}s is ${Math.round(d * 1000)} ms off the beat (${DIR.bpm} BPM). Fix: move it to ${f2(g)}`)
   }
+  // Hits: premium ≤3 (only the ones that matter), expressive ≤6 (a cue on every move stops meaning anything).
+  if (TL.cues.length > DIR.sound.cues) warn.push(`${TL.cues.length} sound cues. Fix: ≤${DIR.sound.cues}, ${PREMIUM ? 'only the hits that matter (the payoff, the reveal)' : 'the biggest on the differentiator, the rest on payoffs'}`)
   if (PREMIUM) warn.push(...restraint())
+  else warn.push(...floors())
   return warn
 }
 // A ground's stops (hex and colour functions in a CSS background); image and shader grounds are skipped.
@@ -542,7 +552,19 @@ const restraint = () => {
     }
   }
   if (loud.length > 1) warn.push(`${loud.length} loud grounds (${loud.join(', ')}). Fix: one loud thing: keep the void and save the colour for one beat`)
-  if (TL.cues.length > 3) warn.push(`${TL.cues.length} sound cues. Fix: ≤3, only the hits that matter (the payoff, the reveal)`)
+  return warn
+}
+// Lively and expressive (storytelling.md §12): loud is allowed, unreadable is not. Titles must read on
+// their ground, and a knocked-out highlight word must read on the highlighter.
+const floors = () => {
+  const warn = []
+  for (const s of SC) {
+    if (s.kind === 'clip') continue
+    const g = groundOf(s.ground || (s.kind === 'hook' ? HOOK_GROUND : B.paper)), ink = rgbOf(s.ink)
+    if (g && ink && contrast(ink, g.avg) < 3) warn.push(`${s.id}: title ink ${s.ink} is ${contrast(ink, g.avg).toFixed(1)}:1 on its ground. Fix: ≥3:1 (light ink on a dark ground, or a darker ground)`)
+  }
+  const ko = rgbOf(B.markInk), mc = rgbOf(B.marker)
+  if (EMPH !== 'color' && ko && mc && contrast(ko, mc) < 3) warn.push(`the highlighted word (markInk ${B.markInk}) is ${contrast(ko, mc).toFixed(1)}:1 on the highlighter (${B.marker}). Fix: ≥3:1`)
   return warn
 }
 // Health of the frame just rendered: catches blank frames without looking at an image.

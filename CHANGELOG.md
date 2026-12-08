@@ -3,6 +3,25 @@
 Versions follow semver: MAJOR = breaking changes to the storyboard schema, script interfaces or
 film-folder layout; MINOR = new features or rules that change output; PATCH = fixes and wording.
 
+## 1.3.0 (2026-12-08)
+
+- **Expressive finish** (storytelling.md §12): maxx now asks "Apple-style minimal or fully expressive?"
+  with the mode question (maxx.md M0), so the Apple guidelines no longer cap a film that should go
+  loud. `finish: 'expressive'`:
+  - the hook on a deep brand ground (`backgrounds[0]`) with light type and glowing echoes (`hookExit: 'ghost'`);
+  - the highlighter at full strength, with the word knocked out to `markInk`;
+  - the brand's gradients at full strength, the loudest on the differentiator;
+  - the archetype's wipes in deep brand colours, full Foley, sprites on the end card, ≤6 cues;
+  - the toolkit opened up: ≤8 shot cards (≤3 high-energy), moving LYGIA grounds and ≤2 post frags,
+    ≤2 vhs looks over ≤7 s, and recorded sounds for every role.
+
+  It is still planned: an energy curve that peaks on the differentiator, one star per beat, the UI never
+  covered, everything on the beat. The `premium` finish and its budgets are unchanged.
+- Budgets follow the finish: post.mjs (vhs looks), `toolkit.mjs sfx take` (sound roles: premium 3,
+  lively 4, expressive all) and lint (cues: premium 3, expressive 6) read it from brand.js.
+- Lively and expressive get lint floors: titles ≥3:1 on their ground, and the knocked-out word ≥3:1 on
+  the highlighter.
+
 ## 1.2.0 (2026-12-08)
 
 - **Removed Bencho and Launchscene.** UI sounds are always the built-in synth: `references/sounds.md`,

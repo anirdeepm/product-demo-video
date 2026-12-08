@@ -1,21 +1,37 @@
 # Maxx toolkit: five outside libraries, used on purpose
 
-Maxx only. The built-in engine already makes a good film; a library enters only where the direction
-needs something the engine lacks, and only through the plan written in `DIRECTION.md` (M2). Each one
-has a step it belongs to, a budget and a check. All five are reached through one command:
+Maxx only. Every library enters through the plan written in `DIRECTION.md` (M2), with a step it
+belongs to, a budget and a check. How much of the toolkit a film uses is set by the **finish** the user
+chose (maxx.md M0): `premium` (Apple-style minimal) starts from the engine and adds a library only where
+the engine lacks something; `expressive` (go nuts) plans every library in and drops one only with a reason.
+All five are reached through one command:
 
 ```bash
 TK=~/.claude/skills/product-demo-video/toolkit/toolkit.mjs
 node $TK setup <shotcraft|librosa|lygia|vhs>   # once per machine; cached in ~/.cache/product-demo-video
 ```
 
-| Library | What it gives the film | Step | Budget | Default |
-|---|---|---|---|---|
-| [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0) | 124 shot recipes distilled from launch films: timing, easing, choreography | M1 references → M3 build | ≤1 card per beat, ≤4 per film, ≤1 high-energy card | always (replaces outside references) |
-| [librosa](https://github.com/librosa/librosa) (ISC) | the beat grid; what the score actually sounds like at each cut | M4 check; M1 if there is reference audio | one `check` per edit pass | always `check` |
-| [LYGIA](https://github.com/patriciogonzalezvivo/lygia) (Prosperity / Patron) | shader functions (noise, colour, SDF, light) for living brand grounds and a light pass | M3 | ≤2 frags; ≤1 post frag | only with a licence answer |
-| [vhs-productions](https://github.com/dmitrykurash/vhs-productions) (MIT) | 39 analogue looks (tape, tube, lens, signal) as a post pass | M3 | ≤1 look, ≤3.5 s | off |
-| [Lots of Sounds](https://github.com/lotsofsounds/free-sound-effects-api) (CC0 samples) | recorded UI sounds in place of the synth's | M3 | ≤4 roles | click, whoosh, ding |
+| Library | What it gives the film | Step |
+|---|---|---|
+| [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0) | 124 shot recipes distilled from launch films: timing, easing, choreography | M1 references → M3 build |
+| [librosa](https://github.com/librosa/librosa) (ISC) | the beat grid; what the score actually sounds like at each cut | M4 check; M1 if there is reference audio |
+| [LYGIA](https://github.com/patriciogonzalezvivo/lygia) (Prosperity / Patron) | shader functions (noise, colour, SDF, light) for living brand grounds and a light pass | M3 |
+| [vhs-productions](https://github.com/dmitrykurash/vhs-productions) (MIT) | 39 analogue looks (tape, tube, lens, signal) as a post pass | M3 |
+| [Lots of Sounds](https://github.com/lotsofsounds/free-sound-effects-api) (CC0 samples) | recorded UI sounds in place of the synth's | M3 |
+
+**Budgets by finish** (storytelling.md §11–12). post.mjs (vhs), toolkit.mjs (sound roles) and lint
+(cues) read the finish from brand.js and warn past theirs; the plan keeps the rest.
+
+| Library | `premium`: Apple-style minimal | `expressive`: go nuts |
+|---|---|---|
+| shotcraft | ≤1 card per beat, ≤4 per film, ≤1 high-energy card (the differentiator's) | ≤2 cards per beat, ≤8 per film, ≤3 high-energy cards (the strongest on the differentiator) |
+| librosa | `check` after every edit pass | the same, plus `grid` on any reference audio |
+| LYGIA | ≤1 ground (a living void within a few % of `BRAND.void`) and ≤1 post frag (a light sweep on the logo); only with a licence answer | ≤3 grounds in the brand's full colours, moving, and ≤2 post frags (a bloom on the payoff, a sweep on the logo); without a licence, the same frags in plain GLSL |
+| vhs | off unless the user asks: ≤1 look, ≤3.5 s | the direction may choose: ≤2 looks, ≤7 s in all, on cards or between beats |
+| Lots of Sounds | ≤3 roles: a soft `click`, the `ding`, the signature (no `whoosh`: glide cuts are silent) | every role: `click`, `whoosh`, `ding`, `pop`, `boing`, `run`, `tick`, `sweep` |
+| Sound cues (lint) | ≤3 | ≤6 |
+
+`lively` (normal mode's colourful look) keeps the premium budgets, with 4 sound roles and whooshes.
 
 Order matters: plan first (M2), fetch second. Don't set up a library the plan doesn't use.
 
@@ -28,13 +44,21 @@ Add a **Toolkit plan** table: one row per use, nothing else.
 | differentiator | a "look at this!" punch on the result | shotcraft · `crash-zoom-punch` (rebound) | 6f push 1→1.6, 4% overshoot | `stills --scene` |
 | hook | the brand feels like a late-night TV ad | vhs · `#A02+A13?A13.track=0.2` | mix 0.6, fade 0.3 | `stills --scene hook` |
 
-Rules for the plan:
-- Premium finish (storytelling.md §11, the default): one effect per frame, no glow. Grounds stay void-dark
+Rules for the plan, by finish:
+- **Premium** (storytelling.md §11, the default): one effect per frame, no glow. Grounds stay void-dark
   and near-still. vhs only when the user asks. Sounds ≤3 roles (no whoosh: glide cuts are silent).
-- Every row names the gap. "It would look cool" is not a gap. If the built-in camera, wipes, grounds
-  or synth already do it, drop the row.
-- One idea per beat. A shotcraft move and a vhs look on the same beat compete; pick one.
-- The differentiator gets the strongest row; the others stay quiet so it lands.
+  - Every row names the gap. "It would look cool" is not a gap. If the built-in camera, wipes, grounds
+    or synth already do it, drop the row.
+  - One idea per beat. A shotcraft move and a vhs look on the same beat compete; pick one.
+- **Expressive** (storytelling.md §12, the user's "go nuts"): start with a row for every library, then
+  drop one only with a one-line reason ("vhs: none, the brand is clean glass, a tape look would be
+  off-brand"). Every row says what it adds to its beat and where the beat sits on the energy curve.
+  - Layers are fine, but one leads per beat: name the star in the row, and list the supporting rows
+    under it (a crash zoom leads, a bloom frag and a whoosh support it).
+  - Plan the curve first: mark each beat low, mid or peak. The peak is the differentiator. A row that
+    lifts a low beat to peak level flattens the curve, so cut it or move it.
+- Both: the differentiator gets the strongest row. A post pass never covers a payoff (over a clip scene,
+  mix ≤0.5). Everything comes from the brand's own colours, font and art.
 - Ask the user once about anything with a licence choice (LYGIA) before relying on it.
 
 ## video-shotcraft: shot recipes (M1, M3)
@@ -50,7 +74,7 @@ node $TK card crash-zoom-punch          # the one card you chose, in full
 ```
 - List one category per planned beat (opening, camera, interaction, data, transition, typography,
   ui-entrance, effects, rhythm, outro). Don't list everything.
-- Read in full only the cards you will build (≤4). Take: timing, easing, parameter table, known
+- Read in full only the cards you will build (premium ≤4, expressive ≤8). Take: timing, easing, parameter table, known
   pitfalls. Don't take: the Remotion code, their footage, music or brand assets.
 - Build each one in `timeline.js` (camera keys, `off`/`speed`, wipes) or as a pure function of `t` in
   `demo.html` (grep for the section, as maxx.md M3 says). Remotion is never added.
@@ -96,14 +120,18 @@ node $TK glsl <film> --licence <answer>   # resolves includes → fx/frags.js, r
   It's drawn at half resolution, which is right for soft fields.
 - **Post frag**: a pass in `post.json` (below) with `"frag": "sweep"`, reading the frame as `u_tex`
   (a light sweep across the logo, a bloom on the payoff).
-- Slow and quiet: `u_time` × 0.05–0.2 behind UI. A ground must never be busier than the product.
-  Premium: a "living void", within a few % of `BRAND.void` in brightness, the brand hue a breath at most.
+- Premium: slow and quiet, `u_time` × 0.05–0.2 behind UI; a "living void", within a few % of
+  `BRAND.void` in brightness, the brand hue a breath at most. A ground must never be busier than the product.
+- Expressive: the brand's full colours, `u_time` × 0.15–0.5 on cards and × ≤0.25 behind a clip, so the
+  ground moves but the UI still leads. Good uses: the hook's ground (`backgrounds[0]`), the differentiator's
+  ground (`[1]`), a bloom on the payoff, a light sweep across the logo.
   Good finds: `generative/` (fbm, snoise, curl), `color/` (mixOklab, palette), `sdf/` (brand shapes),
   `lighting/`. Browse with `ls ~/.cache/product-demo-video/lygia/<dir>`, and read only the header of a file you use.
 
 ## vhs-productions: one analogue look (M3)
 
-Only when the direction asks for it: retro, tape, broadcast, gaming, noir, a creator tool with grit.
+Premium: only when the user asks for one. Expressive: whenever the direction finds the brand has that
+energy (retro, tape, broadcast, gaming, noir, a creator tool with grit), or as a beat between scenes.
 Never for "precise" fintech or "calm" reading products unless the user asks.
 
 ```bash
@@ -114,8 +142,9 @@ node $TK vhs <film>                              # fx/vhs.js into the film
 ```json
 { "passes": [ { "from": 0, "to": 2.3, "look": "#A02+A13?A13.track=0.2", "mix": 0.6, "fade": 0.3, "why": "hook as a tape" } ] }
 ```
-- ≤1 look and ≤3.5 s in all (post.mjs warns past that). Put it on the hook, the end card or one beat
-  between scenes. Over a clip scene, keep `mix` ≤0.5 so the UI still reads (post.mjs warns otherwise).
+- Premium and lively: ≤1 look, ≤3.5 s in all. Expressive: ≤2 looks, ≤7 s in all (post.mjs warns past
+  these). Put them on the hook, the end card or a beat between scenes. Over a clip scene, keep `mix` ≤0.5
+  so the UI still reads (post.mjs warns otherwise).
 - A look is an address: settings come from `docs/filters.md` in the cache (grep the id). Offer the user
   2–3 addresses as `https://www.vhs.productions/#…` links to try before you choose.
 - Not available: transitions (group D) and the browser filters (they need the library's own footage
@@ -123,10 +152,12 @@ node $TK vhs <film>                              # fx/vhs.js into the film
 
 ## Lots of Sounds: recorded UI sounds (M3)
 
-The music bed stays synthesized. Recorded samples replace the synth for up to 4 roles, in this order:
+The music bed stays synthesized. Recorded samples replace the synth's sounds role by role, in this order:
 `click` (every press), `whoosh` (every cut), `ding` (payoff, end card), then one signature role on the
 differentiator (`pop`, `boing` or `run`). Other roles: `tick`, `sweep`. Premium (sparse sound) skips
-`whoosh` and stays at ≤3 roles: a soft `click`, the `ding` and the signature.
+`whoosh` and stays at ≤3 roles: a soft `click`, the `ding` and the signature. Lively: ≤4 roles.
+Expressive: every role, so the hook pops, cut whooshes, end-card boing and sweeps are all recorded;
+keep them dry and in one family (same source or texture) so they sound like one film.
 
 ```bash
 node $TK setup librosa                          # it trims and levels the samples

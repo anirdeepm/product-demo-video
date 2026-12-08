@@ -12,21 +12,26 @@ the score, then reviews preview frames before rendering.
 - **normal** (default): lean on tokens. Claude scans the running app for brand values and controls,
   writes a short `storyboard.json`, and a generator produces the first cut. It's on-brand, with a
   personality archetype setting the music and motion.
-- **maxx** (say "maxx"): art-directed. Claude writes a one-page art direction with a **toolkit plan**:
-  which of five libraries each beat needs, if any. Then it hand-tunes camera, rhythm, framing and
-  sound, and checks every cut against the beat.
+- **maxx** (say "maxx"): art-directed. Claude first asks which way to go:
+  - **Apple-style minimal** (`premium`): restraint, a quiet void, invisible cuts, almost no effects.
+    Each library comes in only where the engine lacks something.
+  - **Fully expressive** (`expressive`): go nuts, on a plan. Loud brand colour on an energy curve that
+    peaks on your differentiator, bold transitions, full sound, and every library in the toolkit.
+
+  Then it writes a one-page art direction with a **toolkit plan** (which library each beat uses and
+  why), hand-tunes camera, rhythm, framing and sound, and checks every cut against the beat.
 
 ## The maxx toolkit
 
-Fetched once into `~/.cache/product-demo-video` and used only where the plan names a gap
-(`references/toolkit.md`):
+Fetched once into `~/.cache/product-demo-video` and used through the plan, with budgets set by the
+finish: sparing when minimal, all five when expressive (`references/toolkit.md`):
 
 | Library | Used for |
 |---|---|
 | [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | 124 shot recipes from launch films (timing, easing, choreography), rebuilt in the film's own engine |
 | [librosa](https://github.com/librosa/librosa) | the beat check: every cut and cue against the score, and what is actually heard there; tempo of reference audio |
 | [LYGIA](https://github.com/patriciogonzalezvivo/lygia) | shader grounds and light passes (noise, colour, SDF). Prosperity/Patron licence: free for noncommercial use, so Claude asks first |
-| [vhs-productions](https://github.com/dmitrykurash/vhs-productions) | at most one analogue look (tape, tube, lens) on a card or one beat |
+| [vhs-productions](https://github.com/dmitrykurash/vhs-productions) | analogue looks (tape, tube, lens) on a card or between beats: one when you ask (minimal), up to two (expressive) |
 | [Lots of Sounds](https://github.com/lotsofsounds/free-sound-effects-api) | recorded CC0 UI sounds (click, whoosh, ding…) in place of the synth's |
 
 Needs Node, Python 3 and git; `node toolkit/toolkit.mjs setup all` takes about 1.5 minutes.
@@ -35,7 +40,9 @@ Needs Node, Python 3 and git; `node toolkit/toolkit.mjs setup all` takes about 1
 
 - Restraint by default (the premium finish, after how Apple's product films look expensive): one idea
   per shot, a quiet void behind the product, colour only on the UI and one accent word, cuts you barely
-  notice, sound effects only where they matter. `finish: 'lively'` brings back brand gradients and wipes
+  notice, sound effects only where they matter. `finish: 'lively'` brings back brand gradients and wipes.
+  In maxx, `finish: 'expressive'` goes the other way: a dark brand hook with glowing echoes, the brand's
+  gradients at full strength, a knockout highlighter, bold wipes and full sound
 - A hook line with one highlighted word, then 3–5 short scenes of the real product, then an end card
 - The app in a rounded window on a quiet void (lively: your brand gradient), tilted or full-bleed if you like
 - Camera push-ins that follow the cursor to the action, then pan to where the result appears

@@ -8,7 +8,9 @@ window.BRAND = {
   // product; it varies key, tempo, progression and pattern. Override single fields in music / motion
   // (see direction.js), e.g. music: { mode: 'minor', bpmFixed: 90 }, motion: { wipe: 'drop' }.
   // finish: 'premium' (default; storytelling.md §11: quiet void ground, colour only on the UI and one
-  // accent word, glide cuts, sparse sound) or 'lively' (ring wipes, brand gradients, highlighter, full Foley).
+  // accent word, glide cuts, sparse sound), 'lively' (ring wipes, brand gradients, highlighter, full Foley)
+  // or 'expressive' (maxx "go nuts", §12: the hook on backgrounds[0] with light type and glowing echoes,
+  // loud brand grounds, a knockout highlighter, full Foley, ≤6 cues and the whole toolkit's budget).
   direction: { archetype: 'playful', finish: 'premium', seed: 'Product', music: {}, motion: {} },
   font: {
     family: 'Inter',
@@ -19,9 +21,10 @@ window.BRAND = {
   paper: '#f4f2ef', // ground for the hook and end card (the product's window/page colour)
   ink: '#0a0a0a',
   muted: '#666666',
-  marker: '#fbff00', // the accent: the <mk> word's colour (premium) or highlighter (lively), and the click ripple
+  marker: '#fbff00', // the accent: the <mk> word's colour (premium) or highlighter (lively, expressive), and the click ripple
   void: '#0b0b0d', // premium: the quiet ground behind the hook and every scene (the app's own near-black)
-  voidInk: '#f5f5f7', // type on the void
+  voidInk: '#f5f5f7', // type on the void (and on expressive's dark hook)
+  markInk: null, // expressive: the highlighted word knocks out to this colour as the block draws (≥3:1 on marker)
   emphasis: 'color', // <mk> words: 'color' (turn the accent) or 'mark' (a highlighter block draws in)
 
   // Behind the product window: CSS backgrounds or image paths (the brand gradient), cycled per scene.

@@ -47,9 +47,18 @@ Restraint (premium finish, storytelling.md §11)
 - [ ] The brand's own font on every title and caption (no system fallback), the same size per role.
 - [ ] Cuts glide: you notice the product moving, not the transition.
 
+Energy (expressive finish, storytelling.md §12)
+- [ ] The energy curve holds: the hook hits, the first scene steps down, the film climbs, and the
+      differentiator is the clear peak (loudest ground, strongest card, signature sound, the music's lift).
+- [ ] One star per beat: the supporting layers back it up and don't compete with it.
+- [ ] The UI still reads under everything: no look or frag over a payoff, post passes over clips at
+      mix ≤0.5, titles ≥3:1 and the highlighted word knocked out (lint).
+- [ ] Still this brand: its gradients, colours, font and art; LYGIA and vhs chosen for the brand.
+
 Sound (listen to the render)
 - [ ] Every cut on the beat (lint). Clicks land on the ripple; premium: no whooshes, ≤3 cues, nothing
-      louder than the music swell.
+      louder than the music swell; expressive: ≤6 cues, the recorded sounds in one family, the biggest
+      hit on the differentiator.
 - [ ] The music develops: quieter intro, a break before the differentiator, a lift on it, variation
       after. If it sounds like one bar on repeat, mark the differentiator `lift: true`.
 

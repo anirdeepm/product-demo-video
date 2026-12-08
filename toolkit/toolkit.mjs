@@ -217,7 +217,10 @@ async function sfx([sub, ...a]) {
     C[role] = { id, name, ...info, licence: full ? 'Lots of Sounds licence (lotsofsounds.com/license)' : 'CC0 (Lots of Sounds free sample)', source: 'lotsofsounds.com' }
     fs.writeFileSync(cf, JSON.stringify(C, null, 2) + '\n')
     writeSfx(dir, C)
-    console.log(`sfx: ${role} = ${id} "${name}" (${info.dur}s, hit at ${info.hit}s) → sfx/sfx.js${Object.keys(C).length > 4 ? `. Warning: ${Object.keys(C).length} roles replaced; the budget is 4 (toolkit.md)` : ''}`)
+    // The role budget follows the film's finish (toolkit.md): premium 3, lively 4, expressive all of them.
+    const fin = ((fs.existsSync(path.join(film, 'brand.js')) ? fs.readFileSync(path.join(film, 'brand.js'), 'utf8') : '').match(/finish:\s*['"](\w+)['"]/) || [])[1] || 'premium'
+    const budget = { premium: 3, lively: 4, expressive: Object.keys(SFX).length }[fin] ?? 3
+    console.log(`sfx: ${role} = ${id} "${name}" (${info.dur}s, hit at ${info.hit}s) → sfx/sfx.js${Object.keys(C).length > budget ? `. Warning: ${Object.keys(C).length} roles replaced; the ${fin} budget is ${budget} (toolkit.md)` : ''}${fin === 'premium' && role === 'whoosh' ? '. Note: premium glide cuts are silent, so a whoosh only plays on a non-glide cut' : ''}`)
   } else if (sub === 'drop') {
     const dir = path.join(path.resolve(a[0]), 'sfx'), cf = path.join(dir, 'credits.json')
     const C = fs.existsSync(cf) ? JSON.parse(fs.readFileSync(cf, 'utf8')) : {}

@@ -1,6 +1,6 @@
 ---
 name: product-demo-video
-description: Make a polished, on-brand product demo video (MP4, 1080p60, with music and sound) of a web app from real Playwright footage. Two modes - normal (lean and cheap, archetype-driven, still on-brand) and maxx (art-directed and fully customised, using a planned toolkit: video-shotcraft shot recipes, librosa beat checks, LYGIA shaders, vhs-productions looks and Lots of Sounds effects). Use whenever the user wants a demo video, launch video, promo, walkthrough, sizzle reel or feature showcase of a web app or site they built, or something to post on X, LinkedIn or Product Hunt, even if they just say "record a demo" or "make a video of this".
+description: Make a polished, on-brand product demo video (MP4, 1080p60, with music and sound) of a web app from real Playwright footage. Two modes - normal (lean and cheap, archetype-driven, still on-brand) and maxx (art-directed and fully customised, either Apple-style minimal or fully expressive, using a planned toolkit: video-shotcraft shot recipes, librosa beat checks, LYGIA shaders, vhs-productions looks and Lots of Sounds effects). Use whenever the user wants a demo video, launch video, promo, walkthrough, sizzle reel or feature showcase of a web app or site they built, or something to post on X, LinkedIn or Product Hunt, even if they just say "record a demo" or "make a video of this".
 ---
 
 # Product demo video
@@ -20,7 +20,13 @@ which mode to run, unless their request already names one ("maxx", "max", "norma
 > "Normal (quick, cheaper, still on-brand) or maxx (reference-led, art-directed, more tokens)?"
 
 Use a multiple-choice question when the harness has one. Then:
-- **maxx**: do everything below plus `references/maxx.md`, which plans the toolkit (`references/toolkit.md`).
+- **maxx**: also ask the finish (`references/maxx.md` M0), in the same prompt when you can:
+  > "Apple-style minimal (restraint, a quiet void, invisible cuts) or fully expressive (go nuts: loud
+  > brand colour, bold transitions, full sound, every library in the toolkit)?"
+
+  Minimal → `"finish": "premium"`; expressive → `"finish": "expressive"`. Skip it when the request
+  already says ("Apple", "minimal" / "bold", "go nuts"). Then do everything below plus `maxx.md`,
+  which plans the toolkit (`references/toolkit.md`) to that finish.
 - **normal**: follow only this file. It costs far less, and the floor below keeps it good.
 
 Don't skip the question because the request seems clear (a remake, a small film): the choice is
@@ -53,17 +59,20 @@ Playwright not found → `npm i -D playwright-core`.
 
 **2. Direction.** Write one line: personality, plus what the film must NOT feel like. Pick the
 archetype; it sets music, hook style, framing, springs, zoom and pace. The **finish** is separate:
-`premium` (the default; storytelling.md §11: restraint after Apple's product films: a quiet void ground,
-colour only on the UI and one accent word, gliding cuts, almost no sound effects) or `lively` (the
-archetype's ring wipes, brand gradients, highlighter and full Foley). Use lively only for a playful
-consumer or community product, or when the user asks.
+- `premium` (the default; storytelling.md §11): restraint after Apple's product films: a quiet void
+  ground, colour only on the UI and one accent word, gliding cuts, almost no sound effects.
+- `expressive` (maxx, when the user chose it; §12): go nuts, on a plan: a dark brand hook with glowing
+  echoes, loud brand grounds on an energy curve that peaks on the differentiator, the archetype's wipes,
+  full sound, and the whole toolkit.
+- `lively` (normal mode): the archetype's ring wipes, brand gradients, highlighter and full Foley.
+  Use it only for a playful consumer or community product, or when the user asks.
 
 | `archetype` | Fits | Feels |
 |---|---|---|
-| `playful` | consumer, creative, community | bright major-7ths, springy (lively: circle wipes) |
-| `precise` | fintech, dev tools, B2B, data | dorian, firm, left-aligned (lively: slide wipes) |
-| `bold` | launches, sports, commerce | four-on-floor, fast, tilted window (lively: diagonal wipes) |
-| `calm` | wellness, editorial, reading | slow lydian pads, blur-in, long holds (lively: drop wipes) |
+| `playful` | consumer, creative, community | bright major-7ths, springy (lively/expressive: circle wipes) |
+| `precise` | fintech, dev tools, B2B, data | dorian, firm, left-aligned (lively/expressive: slide wipes) |
+| `bold` | launches, sports, commerce | four-on-floor, fast, tilted window (lively/expressive: diagonal wipes) |
+| `calm` | wellness, editorial, reading | slow lydian pads, blur-in, long holds (lively/expressive: drop wipes) |
 | `noir` | AI, security, gaming, infra | phrygian, deep sub, swung hats, sharp |
 
 **3. Storyboard → `storyboard.json`.** Hook → 3 scenes (maxx: 3–5) → end card. Pick the most visual,
@@ -83,10 +92,11 @@ most differentiating moments, and give the differentiator the longest scene.
   - `["look", sel]`: after the result appears, the camera pans to it. Use it whenever the payoff shows up away from the click.
   - Also: `["to", sel]`, `["hover", sel, ms]`, `["type", text]`, `["press", key]`, `["scroll", px|"max", ms]`, `["wait", ms]`, `["mark", label]`, `["goto", path]`, `["js", code]`.
 - **Scene options**: `focus` (the mark to push in on), `zoom`, `speed`, `len`, `off`, `bg` (premium:
-  0 = the void, 1 = the one flash), `wipe` (`glide|circle|slide|diag|drop`), `wipeD`, `glideDir`
+  0 = the void, 1 = the one flash; expressive: 0 = deep, 1 = the loudest, for the differentiator), `wipe` (`glide|circle|slide|diag|drop`), `wipeD`, `glideDir`
   (`left|right|up|down`), `bgMotion` (`drift|still`), `frame` (`window|tilt|bleed`), `lift` (the differentiator).
 - **Selectors**: copy them from the scan's control list.
-- **Cue kinds**: `ticks`, `boing`, `run`, `ding`, `pop`, `whoosh`. Premium: ≤3 cues, only the hits that matter.
+- **Cue kinds**: `ticks`, `boing`, `run`, `ding`, `pop`, `whoosh`. Premium: ≤3 cues, only the hits that
+  matter. Expressive: ≤6, the biggest on the differentiator.
 
 **4. Generate, capture, review.**
 ```bash
@@ -124,6 +134,9 @@ duration (`ffprobe` or `afinfo`). Keep the source folder.
   intense" changes colour, type and sound, not scene lengths.
 - Premium restraint (§11): one idea per shot, the brand's own font everywhere, one loud thing per
   frame, invisible cuts, every cut on the beat, and sound effects only where they matter. Lint checks each one.
+- Expressive (§12, maxx): loud on purpose. An energy curve that peaks on the differentiator, one star
+  per beat, the UI never covered (post passes over clips at mix ≤0.5), titles ≥3:1, every hit on the
+  beat, and everything in the brand's own colours, font and art. Lint checks contrast, cues and the beat.
 - Lint clean, plus one look at the sheet, before rendering.
 
 ## Rules that matter most (why: references/storytelling.md, read in maxx)

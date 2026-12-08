@@ -15,6 +15,7 @@ and what a frame-by-frame critique flagged as unreadable, slow, or off-brand.
 9. Brand fidelity
 10. Colour and pace are separate dials
 11. The premium finish (why Apple's films look expensive)
+12. The expressive finish (go nuts, on purpose)
 
 ## 1. Shape of the film
 
@@ -193,6 +194,7 @@ From a breakdown of Apple's product films by a studio that makes fintech product
 Restraint is the expensive look: they show less and control everything. This is the default
 `finish: 'premium'`. `finish: 'lively'` keeps the older brand-gradient look for products whose
 personality needs it (kids, community, playful consumer apps), and only when the user wants it.
+In maxx the user chooses between this and `expressive` (§12), the same control turned all the way up.
 
 **1. Composition: one shot, one idea.**
 - Each scene shows one thing happening, with room around it. Don't add flashy backgrounds, glow or a
@@ -227,3 +229,54 @@ personality needs it (kids, community, playful consumer apps), and only when the
   tap, and there are ≤3 cues, only the hits that matter (the payoff, the reveal). The logo gets one soft hit.
   Never louder than the music, never fighting the picture.
 
+## 12. The expressive finish (go nuts, on purpose)
+
+Maxx's other answer to "how should this feel?", chosen by the user (maxx.md M0). Premium wins by taking
+things away. Expressive wins by adding them, with the same control: every library in the toolkit is in
+play, the brand's colour goes at full strength, and the transitions and sound are allowed to perform.
+Fits: a loud launch, a playful consumer, creator, gaming or community product, a feed where the film has to
+stop a scroll, or any time the user says bold, loud, hype, maximal or "go nuts". The archetype still sets
+the music and the motion; the finish sets how much is on screen.
+
+**What `finish: 'expressive'` changes (engine defaults, all overridable)**
+- Hook on the deepest brand ground (`backgrounds[0]`: the app's near-black pulled toward the accent),
+  light type (`voidInk`), the accent highlighter at full strength with the word knocked out to dark
+  (`markInk`), and echoes in the brand colours glowing as it leaves (`hookExit: 'ghost'`).
+- Loud grounds: the brand's own gradients at full strength behind the scenes. The loudest (`[1]`) goes
+  on the differentiator; the first scene stays deep, coming out of the hook.
+- The archetype's wipes in deep brand colours with an accent ring, full Foley (a pop per hook word, a
+  whoosh into every wipe, sprite pops, an end-card boing), sprites orbiting the end card, and ≤6 cues.
+- The toolkit's budgets open up (toolkit.md): up to three high-energy shot cards, moving LYGIA grounds
+  and post frags, two vhs looks, and recorded sounds for every role.
+
+**Loud, with a plan (what keeps it from being a mess)**
+1. **An energy curve, not a wall.** Loud reads only against something quieter. The hook hits, the
+   first scene steps down a notch, the film climbs, and the differentiator is the peak: the loudest
+   ground, the high-energy card, the signature sound and the music's lift all land together. Then the
+   end card releases onto paper. If every beat is at 10, none of them is.
+2. **One star per beat.** Several things can share a frame, but one leads and the rest support it (a
+   crash zoom leads, and a light sweep and a whoosh back it up). Two moves fighting for the eye read as
+   mush, not energy.
+3. **The product is still the hero.** Loud grounds, looks and frags sit around the window, never on
+   the UI: a post pass over a clip scene stays at mix ≤0.5, the UI is never graded or tinted, the payoff
+   reads at 720p, and titles keep ≥3:1 on their ground (lint).
+4. **More of the brand, not a different brand.** The brand's own gradients, colours, font,
+   illustrations and mascots. LYGIA grounds are coloured from the brand (`// colors:`), and a vhs look is
+   chosen because the brand has that grain. If a logo swap would make the film fit another product, it
+   has gone generic, however loud it is.
+5. **Every hit on the beat.** More cuts and hits make timing errors louder. Every cut, cue, punch and
+   look boundary sits on the score's grid (`beats check`). Loud and off the beat reads as cheap.
+6. **The same pacing rules** (§3, §10). A punch or a whip is fast; the scene isn't. The differentiator
+   stays one continuous shot. Going nuts changes colour, motion, type and sound, not the scene lengths,
+   unless the user asks for a faster cut.
+
+**Premium and expressive, side by side**
+
+| | Premium (§11) | Expressive |
+|---|---|---|
+| Composition | one idea per shot, room to breathe | one star per beat, supporting layers allowed |
+| Typography | the brand's face, quiet, the key word in the accent | the brand's face, performing: highlighter, echoes, sprites; the same size per role |
+| Colour | the void, one flash | the brand's gradients at full strength on an energy curve, never over the UI |
+| Transitions | invisible glides | the archetype's wipes; a whip or crash zoom on the differentiator; all on the beat |
+| Sound | sparse, ≤3 cues, no whooshes | full Foley, ≤6 cues, recorded sounds in any role; never louder than the music's peak |
+| Toolkit | the engine first; a row only where it lacks something | every library planned in, each row saying what it adds; one dropped only with a reason |

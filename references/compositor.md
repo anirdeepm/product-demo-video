@@ -52,8 +52,12 @@ drift, any effect CSS can draw. Two rules follow:
 - End card: logo springs + wipes in (clip-path), tagline, small line; sprites orbit in only when lively or `orbit` is set.
   Layout options on the end scene: `logoTop`, `tagTop`, `smallTop`, and `wordSize` (a text wordmark's size; default 150).
 - Premium defaults: hook on `BRAND.void` with `voidInk`, the stage itself void, `window.edge` as a rim.
-- Lint also checks the brand font is loaded, that cuts are on the beat and, in premium, the restraint rules
-  (one loud ground, no bright on bright, ink contrast, one caption per shot, ≤3 cues).
+- Expressive defaults: hook on `BRAND.backgrounds[0]` (a deep brand ground) with `voidInk`; in `emph()`
+  the `<mk>` word knocks out to `BRAND.markInk` as the highlighter draws under it.
+- Lint also checks the brand font is loaded, that cuts are on the beat, the cue count against the
+  finish (premium ≤3, expressive ≤6) and, in premium, the restraint rules (one loud ground, no bright on
+  bright, ink contrast, one caption per shot). Lively and expressive get the floors instead: titles ≥3:1
+  on their ground, and the knocked-out word ≥3:1 on the highlighter.
 - Caption: one `#cap` element, styles from `BRAND.caption` (see storytelling.md §4).
 - `window.cadence()`, `window.lint()` (each warning names its fix) and `window.health(t)` power the
   checks printed by stills.mjs / render.mjs.
@@ -96,7 +100,7 @@ to −1 dBFS and returned as a 16-bit WAV.
   and hats (`off`/`16th`) only while the product is on screen. Fades in over 0.6 s; arpeggio stops
   at the end card; the tonic blooms under it. Hook pops follow the same key. Override fields in
   `BRAND.direction.music` (e.g. `{ mode: 'minor', bpmFixed: 90, kick: 'none' }`).
-- **Sound effects**, all from timeline.js. Full (lively): a pop per hook word (rising), a sweep as the
+- **Sound effects**, all from timeline.js. Full (lively, expressive): a pop per hook word (rising), a sweep as the
   highlighter draws, a falling shimmer on the hook exit, a whoosh into every wipe, a click on every press
   in the takes, end-card boing + sweep + sprite pops + ding. Sparse (premium): a soft tap per press, the
   cues, one soft ding as the logo lands, and the fx bus at 0.62; glide cuts are silent.

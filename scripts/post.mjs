@@ -45,10 +45,13 @@ export async function post(browser, root, items, scenes = []) {
   const passes = (JSON.parse(fs.readFileSync(f, 'utf8')).passes || []).filter((p) => p.look || p.frag)
   if (!passes.length) return []
   const warn = []
+  // The budget follows the finish (toolkit.md): expressive allows two looks over ≤7 s, the others one over ≤3.5 s.
+  const brand = fs.existsSync(path.join(root, 'brand.js')) ? fs.readFileSync(path.join(root, 'brand.js'), 'utf8') : ''
+  const X = /finish:\s*['"]expressive['"]/.test(brand), maxLooks = X ? 2 : 1, maxSecs = X ? 7 : 3.5
   const looks = passes.filter((p) => p.look)
   const lookSecs = looks.reduce((a, p) => a + p.to - p.from, 0)
-  if (looks.length > 1) warn.push(`post: ${looks.length} vhs looks. Fix: one look per film (toolkit.md budget)`)
-  if (lookSecs > 3.5) warn.push(`post: vhs looks cover ${lookSecs.toFixed(1)}s. Fix: ≤3.5s, on a card or one beat`)
+  if (new Set(looks.map((p) => p.look)).size > maxLooks) warn.push(`post: ${new Set(looks.map((p) => p.look)).size} vhs looks. Fix: ≤${maxLooks} per film (toolkit.md budget)`)
+  if (lookSecs > maxSecs) warn.push(`post: vhs looks cover ${lookSecs.toFixed(1)}s. Fix: ≤${maxSecs}s, on cards or ${X ? 'two beats' : 'one beat'}`)
   for (const p of passes) for (const s of scenes) {
     if (s.kind === 'clip' && p.from < s.to - 0.6 && p.to > s.at + 0.6 && (p.mix ?? 1) > 0.5)
       warn.push(`post: ${p.look || p.frag} at mix ${p.mix ?? 1} over clip scene "${s.id}" hides the UI. Fix: mix ≤0.5 there, or move it to a card`)

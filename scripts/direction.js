@@ -56,13 +56,16 @@
     },
   }
 
-  // The finish (storytelling.md §11), separate from the archetype. 'premium' (default) is restraint, after
+  // The finish (storytelling.md §11–12), separate from the archetype. 'premium' (default) is restraint, after
   // how Apple's product films are cut: a quiet void ground, colour only on the product and one accent word,
   // invisible gliding cuts, and almost no sound effects. 'lively' keeps the archetype's ring wipes, brand
-  // gradients, highlighter and full Foley. Explicit direction.motion fields still win.
+  // gradients, highlighter and full Foley. 'expressive' (maxx: "go nuts") is lively turned up and opened
+  // to the whole toolkit: a dark brand hook with glowing echoes, the brand's loudest gradient on the
+  // differentiator, a knockout highlighter, full Foley and up to 6 cues. Explicit direction.motion fields still win.
   const FINISH = {
-    premium: { motion: { wipe: 'glide', wipeD: 0.5 }, sound: { sfx: 'sparse' } },
-    lively: { motion: {}, sound: { sfx: 'full' } },
+    premium: { motion: { wipe: 'glide', wipeD: 0.5 }, sound: { sfx: 'sparse', cues: 3, roles: 3 } },
+    lively: { motion: {}, sound: { sfx: 'full', cues: 99, roles: 4 } },
+    expressive: { motion: {}, sound: { sfx: 'full', cues: 6, roles: 8 } },
   }
 
   const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 }
